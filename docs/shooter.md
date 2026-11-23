@@ -77,7 +77,7 @@ Call the `BlueprintCallable` functions on **`UAdaptiveCameraShooterComponent`** 
 | **`TriggerSuppression`** | `(FVector ThreatOrigin, float Intensity = 1.0)` | Directional flinch, FOV narrowing, micro-shake, and HLSL dark tunnel vignette + desaturation + optional peripheral edge blur (never mixed with red damage tint). |
 | **`TriggerDamageImpact`** | `(FVector DamageOrigin, float Intensity = 1.0)` | Fast damped-spring directional whiplash and independent HLSL directional red edge pulse pointing toward `DamageOrigin`. |
 | **`TriggerExplosionShock`** | `(FVector ExplosionOrigin, float Intensity = 1.0)` | Directional damped-spring blast roll/pitch/translation jolt, FOV punch, and HLSL chromatic/vignette shock pulse. |
-| **`TriggerFlashbang`** | `(FVector FlashOrigin, float Intensity = 1.0, float DurationOverride = -1.0)` | HLSL blinding flash with highlight persistence knee burn-in, desaturation, and bright or dark slate veil (`DurationOverride < 0` uses `FlashbangMaxDuration`). |
+| **`TriggerFlashbang`** | `(FVector FlashOrigin, float Intensity = 1.0, float DurationOverride = -1.0)` | HLSL blinding flash with highlight persistence knee burn-in, desaturation, and bright or dark slate veil (`DurationOverride < 0` uses `FlashbangMaxDuration`). Non-zero `FlashOrigin` applies look-away angular attenuation (full intensity within the forward cone, tapering down to `0.20x` when facing away; `FVector::ZeroVector` applies full unattenuated intensity). |
 | **`TriggerLandingImpact`** | `(float ImpactSpeedZ = 600.0)` | Damped-spring vertical dip and pitch kick on heavy landings (also triggered automatically on `ACharacter` grounded transitions above `LandingImpactThresholdSpeed`). |
 | **`TriggerGrenadeThrow`** | `(float Intensity = 1.0)` | **First-Person only:** plays full wind-up pullback/roll/yaw -> forward release whip + micro FOV pulse -> damped spring recovery. Ignored/cancelled with exact `0.0` delta in `ThirdPerson`. |
 | **`StartGrenadeWindup`** | `()` | **First-Person only:** ramps and holds grenade wind-up pose for cooked/held throws. Ignored/cancelled in `ThirdPerson`. |
@@ -121,6 +121,10 @@ Both **`UAdaptiveCameraShooterComponent`** and **`UAdaptiveCameraShooterCameraMo
 | **`SetUseDarkFlashbang`** | `(bool bEnableDark)` | Overrides `bUseDarkFlashbang` for dark slate flashbang mode. |
 | **`GetEffectiveAccessibilitySettings`** *(pure)* | `() const -> FAdaptiveCameraShooterAccessibilitySettings` | Returns effective accessibility settings with active runtime overrides applied. |
 | **`HasAccessibilityOverride`** *(pure)* | `() const -> bool` | Returns `true` when any runtime accessibility override is active. |
+| **`SetBypassForCineCamera`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForCineCamera`, default `true`) when the active ViewTarget is an `ACineCameraActor` (Sequencer cutscenes). |
+| **`GetBypassForCineCamera`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for `ACineCameraActor` ViewTargets is enabled. |
+
+- **Pause & Idle GPU Notes:** Evaluation freezes procedural spring offsets, locomotion drift, and flash recovery automatically whenever `World->IsPaused()` is true. Setting `Profile.MasterIntensity = 0.0`, `PostProcessSettings.MasterIntensity = 0.0`, `r.AdaptiveCameraShooter.Enable 0`, or zeroing continuous base post-process settings (`OpticalEdgeVignette`, `LensBarrelDistortion`, `LensCubicDistortion`) skips the RDG shader pass when no suppression, damage impact, explosion, or flashbang is active. `Move.BaseFOV` applies whenever `MovementSettings` is active even when `bEnableSprintFOV = false`.
 
 ---
 
@@ -267,7 +271,7 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
 
 ## 4. Automation Tests & Fab Packaging
 
-- **C++ Automation Tests (`AdaptiveCamera.Shooter.*`):**
+- **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 9 tests):**
   - `AdaptiveCamera.Shooter.SpringConvergenceAndBounds`
   - `AdaptiveCamera.Shooter.ProfileLerpAndPresets`
   - `AdaptiveCamera.Shooter.AccessibilityZeroMotion`
@@ -276,7 +280,8 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
   - `AdaptiveCamera.Shooter.ThirdPersonFramingAndAdaptation`
   - `AdaptiveCamera.Shooter.GrenadeThrowFirstPersonOnly`
   - `AdaptiveCamera.Shooter.SuppressionVsDamageSeparation`
-- **Packaging (`Config/FilterPlugin.ini`):** Includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages without `Binaries/` or `Intermediate/`. Note that `Content/Showcase/` and `Content/Maps/` are optional demonstration assets that may be excluded from final game cooking via `DirectoriesToNeverCook`:
+  - `AdaptiveCamera.Shooter.SprintBaseFOVFlashOriginPauseAndBypass`
+- **Packaging (`Config/FilterPlugin.ini`):** Includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, `/README.md`, and `/THIRD_PARTY_NOTICES.md` under `[FilterPlugin]` so `BuildPlugin` packages without `Binaries/` or `Intermediate/`. Note that `Content/Showcase/` and `Content/Maps/` are optional demonstration assets that may be excluded from final game cooking via `DirectoriesToNeverCook`:
 
 ```powershell
 # Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
@@ -285,3 +290,14 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
   -Package="<OutputDir>\AdaptiveCamera_Shooter" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes
 ```
+
+---
+
+## 5. License, Support & Third-Party Demo Assets
+
+- **Documentation:** [https://fractumsoftware.github.io/adaptive-camera-docs/](https://fractumsoftware.github.io/adaptive-camera-docs/)
+- **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
+- **Email Support:** `fractumsoftware@gmail.com`
+- **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
+- **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR).
+- **Third-Party Demo Assets:** All C++ source code, HLSL shaders, Data Assets, and showcase meshes are original Fractum Software assets. Optional `L_Showcase` character animations under `Content/Showcase/Animations/` are retargeted from the Quaternius Universal Animation Library (`CC0 1.0 Universal Public Domain Dedication`, `https://creativecommons.org/publicdomain/zero/1.0/`), declared in `THIRD_PARTY_NOTICES.md` at the plugin root, and can be excluded from packaged builds via `DirectoriesToNeverCook`.

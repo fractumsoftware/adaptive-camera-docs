@@ -106,6 +106,10 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 | **`ClearNightVisionIntensityOverride`** | `()` | Clears the runtime IR `NightVisionIntensity` override and restores the blended profile value. |
 | **`GetEffectiveNightVisionIntensity`** *(pure)* | `() const -> float` | Returns the current effective IR `NightVisionIntensity` (`[0..1]`) after runtime overrides are applied. |
 | **`HasNightVisionIntensityOverride`** *(pure)* | `() const -> bool` | Returns `true` when a runtime IR `NightVisionIntensity` override is active. |
+| **`SetBypassForCineCamera`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForCineCamera`, default `true`) when the active ViewTarget is an `ACineCameraActor` (Sequencer cutscenes). |
+| **`GetBypassForCineCamera`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for `ACineCameraActor` ViewTargets is enabled. |
+
+- **Idle PPV, Pause & GPU Notes:** At rest (`Fear = 0.0`, `Sanity = 1.0`), `UAdaptiveCameraHorrorCameraModifier` preserves your level `PostProcessVolume` `ColorSaturation` override until sanity drops (`LowSanityDesaturation * SanityLoss > 0`). Procedural physiology, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion/IR is not required.
 
 **BlueprintAssignable Component Delegates (`UAdaptiveCameraHorrorComponent`):**
 - `OnHeartbeatPulse(float HeartRateBPM)` - Broadcast on each cardiac systole cycle synced to the active horror pulse rate.
@@ -206,7 +210,7 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
 ## 4. Verification, Building & Packaging
 
 ### Automation Tests
-Run the plugin's C++ automation suite (`AdaptiveCamera.Horror.SpringConvergenceAndBounds`, `AdaptiveCamera.Horror.ProfileLerpAndPresets`, `AdaptiveCamera.Horror.AccessibilityZeroMotion`, `AdaptiveCamera.Horror.RuntimeOverridesAndPersistence`, `AdaptiveCamera.Horror.PassiveVelocitySampling`, `AdaptiveCamera.Horror.BodycamStrideAndTurnInertia`):
+Run the plugin's C++ automation suite (`7` tests: `AdaptiveCamera.Horror.SpringConvergenceAndBounds`, `AdaptiveCamera.Horror.ProfileLerpAndPresets`, `AdaptiveCamera.Horror.AccessibilityZeroMotion`, `AdaptiveCamera.Horror.RuntimeOverridesAndPersistence`, `AdaptiveCamera.Horror.PassiveVelocitySampling`, `AdaptiveCamera.Horror.BodycamStrideAndTurnInertia`, `AdaptiveCamera.Horror.IdlePostProcessPauseAndBypass`):
 
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
@@ -216,7 +220,7 @@ Run the plugin's C++ automation suite (`AdaptiveCamera.Horror.SpringConvergenceA
 ```
 
 ### Fab Plugin Packaging
-`Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icons, presets, and `Shaders/AdaptiveCameraHorrorFX.usf` without `Binaries/` or `Intermediate/`. Note that `Content/Showcase/` and `Content/Maps/` are optional demonstration assets and can be omitted from final game packaging if only the runtime camera system and presets are needed:
+`Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, `/README.md`, and `/THIRD_PARTY_NOTICES.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icons, presets, and `Shaders/AdaptiveCameraHorrorFX.usf` without `Binaries/` or `Intermediate/`. Note that `Content/Showcase/` and `Content/Maps/` are optional demonstration assets and can be omitted from final game packaging if only the runtime camera system and presets are needed:
 
 ```powershell
 # Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
@@ -225,3 +229,14 @@ Run the plugin's C++ automation suite (`AdaptiveCamera.Horror.SpringConvergenceA
   -Package="<OutputDir>\AdaptiveCamera_Horror" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes
 ```
+
+---
+
+## 5. License, Support & Third-Party Demo Assets
+
+- **Documentation:** [https://fractumsoftware.github.io/adaptive-camera-docs/](https://fractumsoftware.github.io/adaptive-camera-docs/)
+- **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
+- **Email Support:** `fractumsoftware@gmail.com`
+- **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
+- **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR, First-Person Only).
+- **Third-Party Demo Assets:** All C++ source code, HLSL shaders, Data Assets, and showcase meshes are original Fractum Software assets. Optional `L_Showcase` character animations under `Content/Showcase/Animations/` are retargeted from the Quaternius Universal Animation Library (`CC0 1.0 Universal Public Domain Dedication`, `https://creativecommons.org/publicdomain/zero/1.0/`), declared in `THIRD_PARTY_NOTICES.md` at the plugin root, and can be excluded from packaged builds via `DirectoriesToNeverCook`.

@@ -2,7 +2,7 @@
 
 **Publisher:** Fractum Software (`Ricardo Pinto / Fractum Software`)  
 **Engine Version:** Unreal Engine `5.8`  
-**Supported Platforms:** Windows (`Win64`), Linux (SM5/SM6 Desktop Renderers)  
+**Supported Platforms:** Windows (`Win64`), Linux (Desktop Non-VR, SM5/SM6 Renderers)  
 **Architecture:** Standalone C++ Runtime (`PostConfigInit`) + Editor (`PostEngineInit`) Modules, Physical Depth of Field, and Post-Tonemap RDG HLSL Shaders
 
 ---
@@ -36,6 +36,8 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugi
 ## Shared Architecture & Runtime Guarantees
 
 - **Strict Runtime / Editor Split:** Runtime modules carry zero `UnrealEd`, `Slate`, `ToolMenus`, `LevelEditor`, or `CinematicCamera` dependencies and build cleanly for `Win64` and `Linux` (`Development` and `Shipping`).
+- **Pause Freeze & Sequencer Compatibility:** Every modifier automatically freezes procedural oscillation, sprint/breathing accumulation, and time-varying post-process timers when `World->IsPaused()` is true, and bypasses modification on `ACineCameraActor` rigs by default (`bBypassForCineCamera = true`) so Sequencer shots remain clean without needing `CinematicCamera` in Runtime `.Build.cs`.
+- **Third-Party Demo Assets (CC0 1.0 Public Domain):** Optional `L_Showcase` character animations under `Content/Showcase/Animations/` are retargeted from the Quaternius Universal Animation Library (`CC0 1.0 Universal Public Domain Dedication`, `https://creativecommons.org/publicdomain/zero/1.0/`), declared in each plugin's `THIRD_PARTY_NOTICES.md`, and can be omitted from cooked builds via `DirectoriesToNeverCook`.
 - **ViewRect-Safe RDG Post-Process (`EPostProcessingPass::Tonemap`):** Every HLSL shader pass clamps texture UV sampling inside `[Input_UVViewportBilinearMin, Input_UVViewportBilinearMax]` (plus `View.BufferBilinearUVMinMax` for `SceneDepthTexture` in Strategy) for Screen Percentage scaling, up to 4-player local split-screen, PIE, Editor preview (`G` Game View), and Movie Render Queue offline renders (`bIsOfflineRender`).
 - **Non-Destructive Runtime & Accessibility Overrides (`Adaptive Camera|Runtime`):**
   - `SetMasterIntensityOverride` / `SetRuntimeMasterIntensityScale`
@@ -60,7 +62,7 @@ Yes. All four plugins use isolated modules, UHT symbol prefixes, `FPrimaryAssetT
 You can use every plugin directly in Blueprint-only projects via components, `UDataAsset` presets, `UAnimNotify` classes, and BlueprintCallable functions, or integrate directly in C++ using the exported `*_API` classes.
 
 **Are macOS, Android, or Console platforms supported?**  
-Currently verified and supported target platforms are **Windows (`Win64`)** and **Linux (SM5/SM6 Desktop Renderers)** on Unreal Engine `5.8`.
+Currently verified and supported target platforms are **Windows (`Win64`)** and **Linux (Desktop Non-VR, SM5/SM6 Renderers)** on Unreal Engine `5.8`.
 
 **Does Adaptive Camera: Horror support third-person cameras?**  
 No. `Adaptive Camera: Horror` is strictly **First-Person Only** (bodycam, found-footage, and first-person survival horror rigs).

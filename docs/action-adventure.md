@@ -124,6 +124,10 @@ Exposed identically as `BlueprintCallable` / `BlueprintPure` on both **`UAdaptiv
 | **`SetReduceFlashIntensity`** | `(bool bReduce)` | Overrides peak flash and contrast reduction for photosensitivity comfort. |
 | **`GetEffectiveAccessibilitySettings`** *(pure)* | `() const -> FAdaptiveCameraActionAccessibilitySettings` | Returns the resolved accessibility settings after runtime overrides. |
 | **`HasAccessibilityOverride`** *(pure)* | `() const -> bool` | Returns `true` if any runtime accessibility override is active. |
+| **`SetBypassForCineCamera`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForCineCamera`, default `true`) when the active ViewTarget is an `ACineCameraActor` (Sequencer cutscenes). |
+| **`GetBypassForCineCamera`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for `ACineCameraActor` ViewTargets is enabled. |
+
+- **Pause & Idle GPU Notes:** Evaluation freezes procedural offsets, lock-on smoothing, and slow-motion `ImpactDelta` recovery automatically whenever `World->IsPaused()` is true. The HLSL post-tonemap RDG pass skips execution during idle exploration when no parry/crit/hit-stop impact, low-health pulse (`< LowHealthThreshold`), or heal wave is active.
 
 ---
 
@@ -237,7 +241,7 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
 
 ## 4. Building, Automation Tests & Packaging
 
-Built-in C++ automation tests (`WITH_DEV_AUTOMATION_TESTS`) cover:
+Built-in C++ automation tests (`13` tests under `WITH_DEV_AUTOMATION_TESTS`) cover:
 - `AdaptiveCamera.ActionAdventure.SpringConvergenceAndBounds`
 - `AdaptiveCamera.ActionAdventure.ProfileLerpAndPresets`
 - `AdaptiveCamera.ActionAdventure.AccessibilityZeroMotion`
@@ -247,8 +251,12 @@ Built-in C++ automation tests (`WITH_DEV_AUTOMATION_TESTS`) cover:
 - `AdaptiveCamera.ActionAdventure.CinematicDuelLockOnFraming`
 - `AdaptiveCamera.ActionAdventure.LowHealthStateAndEffects`
 - `AdaptiveCamera.ActionAdventure.HealEffectAndSwayAttenuation`
+- `AdaptiveCamera.ActionAdventure.LockOnControllerYawWrap`
+- `AdaptiveCamera.ActionAdventure.PostProcessMasterIntensityZero`
+- `AdaptiveCamera.ActionAdventure.AnimNotifyWorldRadiusIsolation`
+- `AdaptiveCamera.ActionAdventure.PauseFreezeAndCineCameraBypass`
 
-`Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icon, presets, and `Shaders/AdaptiveCameraActionFX.usf` without `Binaries/` or `Intermediate/`:
+`Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, `/README.md`, and `/THIRD_PARTY_NOTICES.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icon, presets, and `Shaders/AdaptiveCameraActionFX.usf` without `Binaries/` or `Intermediate/`:
 
 ```powershell
 # Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
@@ -257,3 +265,14 @@ Built-in C++ automation tests (`WITH_DEV_AUTOMATION_TESTS`) cover:
   -Package="<OutputDir>\AdaptiveCamera_Action" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes
 ```
+
+---
+
+## 5. License, Support & Third-Party Demo Assets
+
+- **Documentation:** [https://fractumsoftware.github.io/adaptive-camera-docs/](https://fractumsoftware.github.io/adaptive-camera-docs/)
+- **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
+- **Email Support:** `fractumsoftware@gmail.com`
+- **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
+- **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR).
+- **Third-Party Demo Assets:** All C++ source code, HLSL shaders, Data Assets, and showcase meshes are original Fractum Software assets. Optional `L_Showcase` character animations under `Content/Showcase/Animations/` are retargeted from the Quaternius Universal Animation Library (`CC0 1.0 Universal Public Domain Dedication`, `https://creativecommons.org/publicdomain/zero/1.0/`), declared in `THIRD_PARTY_NOTICES.md` at the plugin root, and can be excluded from packaged builds via `DirectoriesToNeverCook`.

@@ -112,6 +112,10 @@ Available on both `UAdaptiveCameraStrategyComponent` and `UAdaptiveCameraStrateg
 | **`SetMotionIntensityScale`** / **`SetCameraRollScale`** / **`SetChromaticAberrationScale`** | `(float NewScale)` | Individually overrides procedural motion, roll, or chromatic aberration scaling `[0..1]`. |
 | **`SetReduceFlashIntensity`** | `(bool bReduce)` | Individually overrides photosensitive peak flash attenuation. |
 | **`GetEffectiveAccessibilitySettings`** / **`HasAccessibilityOverride`** *(pure)* | `() const -> FAdaptiveCameraStrategyAccessibilitySettings` / `bool` | Inspects effective accessibility settings and override state. |
+| **`SetBypassForCineCamera`** / **`GetBypassForCineCamera`** | `(bool bBypass)` / `() const -> bool` | Enables or inspects automatic bypass (`bBypassForCineCamera`, default `true`) when the active ViewTarget is an `ACineCameraActor` (Sequencer cutscenes). |
+| **`SetGroundReferenceElevation`** / **`ClearGroundReferenceElevationOverride`** / **`GetResolvedGroundElevation`** | `(float GroundZ)` / `()` / `() const -> float` | Overrides, clears, or reads the baseline ground elevation plane (cm) used for relative zoom altitude when `bDriveAltitudeAndPitch = true` and terrain tracing (`bUseTerrainElevationReference`). |
+
+- **Pause, Terrain Altitude & Idle GPU Notes:** Camera motion, scan waves, map alert timers, and combat rumble freeze automatically whenever `World->IsPaused()` is true. When `bDriveAltitudeAndPitch = true`, `bUseTerrainElevationReference = true` traces `ECC_WorldStatic` terrain under the camera focus area (falling back to `GroundReferenceZ`) so elevated maps do not clamp toward world `Z = 0`. Zeroing `TiltShiftEdgeBlurStrength` (or setting `MasterIntensity = 0.0` / `r.AdaptiveCameraStrategy.Enable 0`) skips the RDG pass when no scan pulse, alert, or artillery shock is active.
 
 - **Animation Notify (`Adaptive Camera: Strategy - City Building FX` / `UAdaptiveCameraStrategyAnimNotify`):** Add to Animation Sequences or Montages to fire `TacticalScanPulse`, `MapAlert`, or `ArtilleryShock` from an optional `OriginSocketName`.
 
@@ -135,6 +139,8 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
 | `PanDampingSpeed` *(Advanced)* | `1.0 .. 20.0` | `7.0` | `5.5` | `10.0` |
 | `FocusSnapInterpSpeed` *(Advanced)* | `1.0 .. 18.0` | `6.5` | `5.0` | `9.5` |
 | `bDriveAltitudeAndPitch` *(Advanced)* | `bool` | `true` | `true` | `true` |
+| `bUseTerrainElevationReference` *(Advanced)* | `bool` | `true` | `true` | `true` |
+| `GroundReferenceZ` *(Advanced)* | `-100000.0 .. 100000.0` (cm) | `0.0` | `0.0` | `0.0` |
 | `AerialHoverAmplitudeCm` *(Advanced)* | `0.0 .. 40.0` | `0.0` | `2.5` | `0.0` |
 | `AerialHoverFrequencyHz` *(Advanced)* | `0.05 .. 2.0` | `0.28` | `0.24` | `0.32` |
 
@@ -196,7 +202,7 @@ All three presets default to `Profile.MasterIntensity = 0.65` with each category
 ## 4. Automation Tests & Packaging
 
 ### Automation Tests (`AdaptiveCameraStrategyAutomationTests.cpp`)
-Under `#if WITH_DEV_AUTOMATION_TESTS`, ten tests run under the `AdaptiveCamera.Strategy.*` namespace:
+Under `#if WITH_DEV_AUTOMATION_TESTS`, 12 tests run under the `AdaptiveCamera.Strategy.*` namespace:
 - `AdaptiveCamera.Strategy.SpringConvergenceAndBounds`
 - `AdaptiveCamera.Strategy.ProfileLerpAndPresets`
 - `AdaptiveCamera.Strategy.AccessibilityZeroMotion`
@@ -207,6 +213,8 @@ Under `#if WITH_DEV_AUTOMATION_TESTS`, ten tests run under the `AdaptiveCamera.S
 - `AdaptiveCamera.Strategy.ColoredAndDirectionalMapAlert`
 - `AdaptiveCamera.Strategy.ArtilleryDistanceAndAltitudeAttenuation`
 - `AdaptiveCamera.Strategy.CombatProximityRumbleAndZoneComponent`
+- `AdaptiveCamera.Strategy.OrbitalYawShortestPathWrap`
+- `AdaptiveCamera.Strategy.GroundElevationPauseAndBypass`
 
 Run headless via `UnrealEditor-Cmd.exe`:
 ```powershell
@@ -216,7 +224,7 @@ Run headless via `UnrealEditor-Cmd.exe`:
 ```
 
 ### Packaging (`BuildPlugin`)
-`Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, presets, icon resources, and `Shaders/AdaptiveCameraStrategyFX.usf` without `Binaries/` or `Intermediate/`. Note that `Content/Showcase/` and `Content/Maps/` are optional demonstration assets and can be omitted from final packaged builds via `DirectoriesToNeverCook` while retaining `Content/Presets/` if your project references the included preset Data Assets:
+`Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, `/README.md`, and `/THIRD_PARTY_NOTICES.md` under `[FilterPlugin]` so `BuildPlugin` packages source, presets, icon resources, and `Shaders/AdaptiveCameraStrategyFX.usf` without `Binaries/` or `Intermediate/`. Note that `Content/Showcase/` and `Content/Maps/` are optional demonstration assets and can be omitted from final packaged builds via `DirectoriesToNeverCook` while retaining `Content/Presets/` if your project references the included preset Data Assets:
 
 ```powershell
 # Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
@@ -225,3 +233,14 @@ Run headless via `UnrealEditor-Cmd.exe`:
   -Package="<OutputDir>\AdaptiveCamera_Strategy" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes
 ```
+
+---
+
+## 5. License, Support & Third-Party Demo Assets
+
+- **Documentation:** [https://fractumsoftware.github.io/adaptive-camera-docs/](https://fractumsoftware.github.io/adaptive-camera-docs/)
+- **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
+- **Email Support:** `fractumsoftware@gmail.com`
+- **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
+- **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR).
+- **Third-Party Demo Assets:** All C++ source code, HLSL shaders, Data Assets, and showcase meshes are original Fractum Software assets. Optional `L_Showcase` character animations under `Content/Showcase/Animations/` are retargeted from the Quaternius Universal Animation Library (`CC0 1.0 Universal Public Domain Dedication`, `https://creativecommons.org/publicdomain/zero/1.0/`), declared in `THIRD_PARTY_NOTICES.md` at the plugin root, and can be excluded from packaged builds via `DirectoriesToNeverCook`.
