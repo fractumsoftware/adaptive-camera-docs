@@ -25,7 +25,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
      - `MoveOrder`: Waypoint beacon rings with central directional chevron (`MoveOrderColor`).
      - `ConstructOrder`: Architectural square building plot with corner brackets and interior foundation sub-grid (`ConstructOrderColor`).
      - Trigger any marker with per-command customization (`FAdaptiveCameraStrategyWorldMarkerConfig`: `VisualStyle`, `GameplayActionTag`, `CustomColor`, `WorldRadiusCm`, `DurationSeconds`, `bShowEmblemIcon`) via `TriggerWorldMarker` or `TriggerWorldMarkerAtCursor`, broadcasting `OnWorldMarkerTriggered` (`GameplayActionTag`, `VisualStyle`, `WorldLocation`, `SurfaceNormal`, `HitActor`) directly to Blueprint gameplay mechanics.
-  4. **Customizable & Directional Perimeter Map Alerts:** Supports profile-colored (`TriggerMapAlert`) and custom-colored (`TriggerMapAlertWithColor`) perimeter pulses with camera-space directional projection (`bDirectionalMapAlertEdge`).
+  4. **Off-Screen Focalized Directional Map Alerts (4 Concurrent Channels):** Supports profile-colored (`TriggerMapAlert`) and custom-colored (`TriggerMapAlertWithColor`) off-screen screen-edge beacons (`bDirectionalMapAlertEdge`, up to 4 concurrent colors) projected through the active Perspective/Orthographic frustum onto the exact viewport border facing each off-screen world location, fading cleanly once the target enters the camera frame.
   5. **Distance- and Altitude-Attenuated Explosion Shocks & Combat Proximity Rumble:** **Trigger Explosion Shock** (C++: `TriggerArtilleryShock`) scales impulse by 3D distance and camera altitude; `UAdaptiveCameraStrategyCombatZoneComponent` and `RegisterOrUpdateCombatZone` drive low-altitude battlefield micro-vibrations and broadcast `OnCombatProximityIntensityChanged` for audio mixing.
 - **`MasterIntensity` Scaling:** Every profile asset exposes `MasterIntensity` (default `0.65`) and every feature struct exposes `MasterIntensity` (`[0.0 .. 1.0]`, default `1.0`).
 - **Module Breakdown (`AdaptiveCamera_Strategy.uplugin`):**
@@ -73,7 +73,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 | **`TriggerTacticalScanAtCursor`** / **`TriggerTacticalScanPulse`** | `(float Intensity = 1.0, float DurationOverride = -1.0)` | Launches an expanding 3D world-space `TacticalScan` wave, reticle, and coordinate grid. |
 | **`TriggerWorldShaderMode`** / **`TriggerWorldShaderModeAtCursor`** | `(EAdaptiveCameraStrategyScanMode Mode, ...)` | Launches `TacticalScan`, `UnitSelection`, `AttackOrder`, `DefenseOrder`, `MoveOrder`, or `ConstructOrder` at world or cursor coordinates. |
 | **`SetScanModeEnabled`** / **`SetTacticalShaderSystemEnabled`** | `(EAdaptiveCameraStrategyScanMode Mode, bool bEnabled)` / `(bool bEnabled)` | Enables or disables individual or all 6 3D world shader modes at runtime without mutating Data Assets. |
-| **`TriggerMapAlert`** / **`TriggerMapAlertWithColor`** | `(AlertWorldLocation, ...)` | Triggers profile-colored or custom-colored directional perimeter map alerts (`OnMapAlertTriggered`). |
+| **`TriggerMapAlert`** / **`TriggerMapAlertWithColor`** | `(AlertWorldLocation, ...)` | Triggers profile-colored or custom-colored off-screen directional edge beacons (up to 4 concurrent channels, auto-hiding when framed; `OnMapAlertTriggered`). |
 | **Trigger Explosion Shock** (`TriggerArtilleryShock`) / **Compute Explosion Shock Attenuation** (`ComputeArtilleryShockAttenuation`) | `(ImpactWorldLocation, Intensity = 1.0)` | Triggers distance- and altitude-attenuated explosion shockwave (**On Explosion Shock Triggered** / `OnArtilleryShockTriggered`). |
 | **`RegisterOrUpdateCombatZone`** / **`UnregisterCombatZone`** / **`ClearCombatZones`** | `(FName ZoneId, ...)` | Manages battlefield combat zones driving low-altitude proximity rumble (`OnCombatProximityIntensityChanged`). |
 | **`SwitchProfile`** | `(UAdaptiveCameraStrategyProfileDataAsset* NewProfile, float BlendTime = -1.0)` | Blends between profiles while preserving active runtime overrides. |
@@ -106,7 +106,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Automation Tests & Packaging
 
-Under `#if WITH_DEV_AUTOMATION_TESTS`, **18** tests run under the `AdaptiveCamera.Strategy.*` namespace:
+Under `#if WITH_DEV_AUTOMATION_TESTS`, **19** tests run under the `AdaptiveCamera.Strategy.*` namespace:
 - `AdaptiveCamera.Strategy.SpringConvergenceAndBounds`
 - `AdaptiveCamera.Strategy.ProfileLerpAndPresets`
 - `AdaptiveCamera.Strategy.AccessibilityZeroMotion`
@@ -125,6 +125,7 @@ Under `#if WITH_DEV_AUTOMATION_TESTS`, **18** tests run under the `AdaptiveCamer
 - `AdaptiveCamera.Strategy.FeatureRackReflectionAndIntensityGating`
 - `AdaptiveCamera.Strategy.CommercialReadinessP0P1`
 - `AdaptiveCamera.Strategy.AuditRegressions`
+- `AdaptiveCamera.Strategy.OffScreenEdgeBeaconAndMultiAlert`
 
 Run headless via `UnrealEditor-Cmd.exe`:
 ```powershell

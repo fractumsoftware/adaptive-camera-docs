@@ -14,7 +14,7 @@ Blueprint-ready third-person camera modifier cooperating with `USpringArmCompone
 **Adaptive Camera: Action - Adventure** (`Plugins/AdaptiveCamera_Action/`) is a standalone C++ plugin with no external plugin or game-module dependencies. It can be installed on its own or alongside the other plugins in the **Adaptive Camera** suite (`Adaptive Camera: Shooter`, `Adaptive Camera: Horror`, `Adaptive Camera: Strategy`) in the same project.
 
 - **Public Symbol Prefix:** `UAdaptiveCameraAction*`, `FAdaptiveCameraAction*`, and `EAdaptiveCameraAction*`; primary asset type `AdaptiveCameraActionProfile`.
-- **Feature Scope:** Configurable third-person exploration (`ShoulderHorizontalOffset` off-center on narrative duel presets or centered `0.0` on crowd/boss presets, plus optional `bUseIncomingBaseFOV` preservation) with automatic lateral framing shift during unlocked combat (`NotifyCombatEngagement`), orbital inertia, translation lag, steadicam idle float, sprint irregular motion + FOV boost + HLSL peripheral speed blur (`bEnableSprintCameraEffect`, `SprintPeripheralBlurStrength`), asymmetric crouch-down vs. stand-up camera smoothing (`bEnableCrouchCameraMotion`), fluid knee-cushioning 3-phase jump arc (anticipation dip -> airborne lift -> damped multi-axis landing absorption gated by `AutoLandingMinSpeedCmPerSec`), native 3-stage SafePivot `ECC_Camera` collision avoidance ignoring pawns so close-quarters NPCs and corner walls never collapse camera pullback or clip geometry, directional melee follow-through (`TriggerAttackMotion`, `AttackCameraMotionScale`, `AttackInstabilityScale`) plus adaptive close-combat chaos/order stability (`CloseCombatChaosOrderAlpha`, `CloseCombatLateralBoostCm`), diagonal low-angle duel lock-on framing with elastic soft-saturated free-look (zero hard-clamp stutter), `92%` vertical free-look pitch restriction on `Boss Low-Angle Duel` (`LockOnVerticalFreeLookRestriction`), toggleable synchronized Lock-On dolly-zoom (`bEnableLockOnCinematicZoomPullback`, `SetLockOnDollyZoomOverride`), mandatory planar-depth Lock-On Rack Focus (`100%` adversary optical focus via `LockOnMidpointFocusBias = 1.0`), cinematic two-shot Dialogue Camera (`StartDialogueCamera`, `StopDialogueCamera`, `50-54 deg` FOV, `100%` locked two-shot framing by default with protagonist radial clearance guard and `100%` NPC optical focus at `f/2.0 - f/2.6`), impactful critical and combo **Hit-Stop** (`0.40s` - `0.58s` single-player world time dilation guarded against split-screen and external slow-mo overrides + tension lock + crisp post-freeze release punch, runtime `SetCriticalMicroHitStopOverride`), optional clean stylized negative impact frame (`bEnableNegativeImpactFrame`, strictly zeroed when `bReduceFlashIntensity = true`), vivid crimson low-health borders + screen-wide mild desaturation, luminous edge-to-center healing wave, `UAdaptiveCameraActionAnimNotify`, and multiplayer local-player isolation.
+- **Feature Scope:** Configurable third-person exploration (`ShoulderHorizontalOffset` off-center on narrative duel presets or centered `0.0` on crowd/boss presets, plus optional `bUseIncomingBaseFOV` preservation) with automatic lateral framing shift during unlocked combat (`NotifyCombatEngagement`), orbital inertia, translation lag, steadicam idle float, sprint irregular motion + FOV boost + HLSL peripheral speed blur (`bEnableSprintCameraEffect`, `SprintPeripheralBlurStrength`), asymmetric crouch-down vs. stand-up camera smoothing (`bEnableCrouchCameraMotion`), fluid knee-cushioning 3-phase jump arc (anticipation dip -> airborne lift -> damped multi-axis landing absorption gated by `AutoLandingMinSpeedCmPerSec`), native 3-stage SafePivot `ECC_Camera` collision avoidance ignoring pawns so close-quarters NPCs and corner walls never collapse camera pullback or clip geometry, directional melee follow-through (`TriggerAttackMotion`, `AttackCameraMotionScale`, `AttackInstabilityScale`) plus adaptive close-combat chaos/order stability (`CloseCombatChaosOrderAlpha`, `CloseCombatLateralBoostCm`), diagonal low-angle duel lock-on framing with elastic soft-saturated free-look (zero hard-clamp stutter), `95%` vertical free-look pitch restriction on `Boss Low-Angle Duel` (`LockOnVerticalFreeLookRestriction`), toggleable distance-coupled Lock-On dolly-zoom (`bEnableLockOnCinematicZoomPullback`, `SetLockOnDollyZoomOverride`), mandatory planar-depth Lock-On Rack Focus (`100%` adversary optical focus via `LockOnMidpointFocusBias = 1.0`), cinematic two-shot Dialogue Camera (`StartDialogueCamera`, `StopDialogueCamera`, `50-54 deg` FOV, `100%` locked two-shot framing by default with protagonist radial clearance guard and `100%` NPC optical focus at `f/2.0 - f/2.6`), impactful critical and combo **Hit-Stop** (`0.40s` - `0.58s` single-player world time dilation guarded against split-screen and external slow-mo overrides + tension lock + crisp post-freeze release punch, runtime `SetCriticalMicroHitStopOverride`), optional clean stylized negative impact frame (`bEnableNegativeImpactFrame`, strictly zeroed when `bReduceFlashIntensity = true`), vivid crimson low-health borders + screen-wide mild desaturation, luminous edge-to-center healing wave, `UAdaptiveCameraActionAnimNotify`, and multiplayer local-player isolation.
 - **`MasterIntensity` Scaling:** `UAdaptiveCameraActionProfileDataAsset::MasterIntensity` defaults to `0.65`, while every category struct exposes `MasterIntensity` defaulting to `1.0` (`[0.0 .. 1.0]`). Setting either scalar to `0.0` disables output and skips the RDG shader pass; `1.0` applies full configured values without double attenuation.
 - **Module Breakdown (`AdaptiveCamera_Action.uplugin`):**
 
@@ -90,13 +90,14 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 | Parameter | `Precision Duel Lock-On` | `Crowd Hack and Slash` | `Cinematic Execution` | `Aggressive Combo Spectacle` | `Boss Low-Angle Duel` | `Narrative Exploration` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `BaseFOV` (deg) | `78.0` | `90.0` | `70.0` | `84.0` | `80.0` | `74.0` |
-| `ShoulderHorizontalOffset` (cm) | `18.0` | `0.0` | `32.0` | `0.0` | `0.0` | `28.0` |
-| `SprintPeripheralBlurStrength` | `0.30` | `0.56` | `0.34` | `0.50` | `0.36` | `0.06` |
-| `LockOnPitchBiasDegrees` (deg) | `4.0` | `-3.8` | `6.2` | `4.5` | `8.2` (`+12.0` Boss) | `2.4` |
-| `LockOnVerticalOffsetCm` (cm) | `-24.0` | `-4.0` | `-34.0` | `-26.0` | `-42.0` (`-62.0` Boss) | `-16.0` |
-| `LockOnBasePullbackCm` (cm) | `58.0` | `92.0` | `38.0` | `68.0` | `76.0` | `52.0` |
-| `bEnableBossLowAngleLockOn` / `RestrictFreeLook` | `false` / `true` | `false` / `false` | `false` / `true` | `false` / `true` | `true` / `true` (`92%` V) | `false` / `false` |
+| `BaseFOV` (deg) | `76.0` | `88.0` | `66.0` | `82.0` | `78.0` | `72.0` |
+| `ShoulderHorizontalOffset` (cm) | `20.0` | `0.0` | `36.0` | `0.0` | `0.0` | `28.0` |
+| `SprintPeripheralBlurStrength` | `0.20` | `0.28` | `0.18` | `0.26` | `0.18` | `0.04` |
+| `LockOnPitchBiasDegrees` (deg) | `-4.2` | `-10.5` | `-0.8` | `-6.5` | `8.5` (`+13.0` Boss) | `-2.0` |
+| `LockOnVerticalOffsetCm` (cm) | `+16.0` | `+48.0` | `+2.0` | `+28.0` | `-44.0` (`-64.0` Boss) | `+8.0` |
+| `LockOnBasePullbackCm` (cm) | `36.0` | `112.0` | `18.0` | `48.0` | `52.0` | `24.0` |
+| `bEnableLockOnCinematicZoomPullback` (`Pull / FOV`) | `true` (`128 / -16.0`) | `false` (`110 / -13.5`) | `true` (`152 / -20.5`) | `true` (`140 / -18.0`) | `true` (`175 / -21.5`) | `false` (`115 / -14.0`) |
+| `bEnableBossLowAngleLockOn` / `RestrictFreeLook` | `false` / `true` | `false` / `false` | `false` / `true` | `false` / `true` | `true` / `true` (`95%` V) | `false` / `true` |
 | `AttackCameraMotionScale` / `ChaosOrder` | `0.68` / `0.85` | `0.88` / `0.35` | `0.90` / `0.80` | `1.65` / `0.10` | `0.78` / `0.78` | `0.52` / `0.85` |
 | `bEnableCriticalMicroHitStop` (`Duration` s) | `true` (`0.40`) | `false` | `true` (`0.58`) | `true` (`0.50`) | `true` (`0.48`) | `false` |
 | `bMandatoryRackFocusOnLockOn` (`f-stop`) | `true` (`2.6`) | `false` (`4.5`) | `true` (`1.8`) | `true` (`2.8`) | `true` (`2.2`) | `true` (`2.8`) |
@@ -108,7 +109,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Building, Automation Tests & Packaging
 
-Built-in C++ automation tests (`20` tests under `WITH_DEV_AUTOMATION_TESTS`) cover:
+Built-in C++ automation tests (`22` tests under `WITH_DEV_AUTOMATION_TESTS`) cover:
 - `AdaptiveCamera.ActionAdventure.SpringConvergenceAndBounds`
 - `AdaptiveCamera.ActionAdventure.ProfileLerpAndPresets`
 - `AdaptiveCamera.ActionAdventure.AccessibilityZeroMotion`
@@ -129,6 +130,8 @@ Built-in C++ automation tests (`20` tests under `WITH_DEV_AUTOMATION_TESTS`) cov
 - `AdaptiveCamera.ActionAdventure.CommercialReadinessP0P1`
 - `AdaptiveCamera.ActionAdventure.AuditRegressions`
 - `AdaptiveCamera.ActionAdventure.SmoothWallCollisionSprintAndDollyZoom`
+- `AdaptiveCamera.ActionAdventure.StrictSmoothFreeLookSpringArmGuard`
+- `AdaptiveCamera.ActionAdventure.DistanceDrivenDollyZoomAndPresetDiversity`
 
 `Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icon, all 6 starter profiles, and `Shaders/AdaptiveCameraActionFX.usf` without `Binaries/` or `Intermediate/`:
 
