@@ -90,14 +90,15 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 | Parameter | `Precision Duel Lock-On` | `Crowd Hack and Slash` | `Cinematic Execution` | `Aggressive Combo Spectacle` | `Boss Low-Angle Duel` | `Narrative Exploration` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `BaseFOV` (deg) | `76.0` | `88.0` | `66.0` | `82.0` | `78.0` | `72.0` |
-| `ShoulderHorizontalOffset` (cm) | `20.0` | `0.0` | `36.0` | `0.0` | `0.0` | `28.0` |
+| `BaseFOV` (deg) | `74.0` | `79.0` | `66.0` | `80.0` | `76.0` | `72.0` |
+| `ShoulderHorizontalOffset` (cm) | `28.0` | `14.0` | `36.0` | `26.0` | `20.0` | `42.0` |
 | `SprintPeripheralBlurStrength` | `0.20` | `0.28` | `0.18` | `0.26` | `0.18` | `0.04` |
-| `LockOnPitchBiasDegrees` (deg) | `-4.2` | `-10.5` | `-0.8` | `-6.5` | `8.5` (`+13.0` Boss) | `-2.0` |
-| `LockOnVerticalOffsetCm` (cm) | `+16.0` | `+48.0` | `+2.0` | `+28.0` | `-44.0` (`-64.0` Boss) | `+8.0` |
-| `LockOnBasePullbackCm` (cm) | `36.0` | `112.0` | `18.0` | `48.0` | `52.0` | `24.0` |
-| `bEnableLockOnCinematicZoomPullback` (`Pull / FOV`) | `true` (`128 / -16.0`) | `false` (`110 / -13.5`) | `true` (`152 / -20.5`) | `true` (`140 / -18.0`) | `true` (`175 / -21.5`) | `false` (`115 / -14.0`) |
-| `bEnableBossLowAngleLockOn` / `RestrictFreeLook` | `false` / `true` | `false` / `false` | `false` / `true` | `false` / `true` | `true` / `true` (`95%` V) | `false` / `true` |
+| `LockOnPitchBiasDegrees` (deg) | `-3.8` | `+0.5` | `-0.8` | `+0.6` | `4.8` (`+6.6` Boss) | `-1.5` |
+| `LockOnVerticalOffsetCm` (cm) | `+24.0` | `+80.0` | `+2.0` | `-4.0` | `-36.0` (`-48.0` Boss) | `+6.0` |
+| `LockOnDuelLateralOffsetCm` (cm) | `78.0` | `64.0` | `88.0` | `88.0` | `92.0` | `78.0` |
+| `LockOnBasePullbackCm` (cm) | `34.0` | `24.0` | `18.0` | `42.0` | `46.0` | `20.0` |
+| `bEnableLockOnCinematicZoomPullback` (`Pull / FOV`) | `true` (`118 / -15.0`) | `false` (`110 / -13.5`) | `true` (`152 / -20.5`) | `true` (`96 / -14.5`) | `true` (`128 / -18.5`) | `false` (`115 / -14.0`) |
+| `bEnableBossLowAngleLockOn` / `RestrictFreeLook` | `false` / `true` (`86%`) | `false` / `false` | `false` / `true` (`90%`) | `false` / `true` (`42%`) | `true` / `true` (`88%`) | `false` / `true` (`88%`) |
 | `AttackCameraMotionScale` / `ChaosOrder` | `0.68` / `0.85` | `0.88` / `0.35` | `0.90` / `0.80` | `1.65` / `0.10` | `0.78` / `0.78` | `0.52` / `0.85` |
 | `bEnableCriticalMicroHitStop` (`Duration` s) | `true` (`0.40`) | `false` | `true` (`0.58`) | `true` (`0.50`) | `true` (`0.48`) | `false` |
 | `bMandatoryRackFocusOnLockOn` (`f-stop`) | `true` (`2.6`) | `false` (`4.5`) | `true` (`1.8`) | `true` (`2.8`) | `true` (`2.2`) | `true` (`2.8`) |
@@ -109,7 +110,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Building, Automation Tests & Packaging
 
-Built-in C++ automation tests (`22` tests under `WITH_DEV_AUTOMATION_TESTS`) cover:
+Built-in C++ automation tests (`23` tests under `WITH_DEV_AUTOMATION_TESTS`) cover:
 - `AdaptiveCamera.ActionAdventure.SpringConvergenceAndBounds`
 - `AdaptiveCamera.ActionAdventure.ProfileLerpAndPresets`
 - `AdaptiveCamera.ActionAdventure.AccessibilityZeroMotion`
@@ -132,6 +133,7 @@ Built-in C++ automation tests (`22` tests under `WITH_DEV_AUTOMATION_TESTS`) cov
 - `AdaptiveCamera.ActionAdventure.SmoothWallCollisionSprintAndDollyZoom`
 - `AdaptiveCamera.ActionAdventure.StrictSmoothFreeLookSpringArmGuard`
 - `AdaptiveCamera.ActionAdventure.DistanceDrivenDollyZoomAndPresetDiversity`
+- `AdaptiveCamera.ActionAdventure.CloseCombatStabilityFreeLookOrbitAndSprint`
 
 `Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icon, all 6 starter profiles, and `Shaders/AdaptiveCameraActionFX.usf` without `Binaries/` or `Intermediate/`:
 

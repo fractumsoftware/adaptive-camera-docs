@@ -16,7 +16,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 - **Public Symbol Prefix:** `AAdaptiveCameraStrategy*`, `UAdaptiveCameraStrategy*`, `FAdaptiveCameraStrategy*`, and `EAdaptiveCameraStrategy*`; primary asset type `AdaptiveCameraStrategyProfile`.
 - **Feature Scope:**
   1. **3D Ground-Pivot Navigation, Orthographic Projection, Map Bounds & Plug-and-Play `AAdaptiveCameraStrategyPawn`:** 360-degree yaw orbit and floor-to-horizon pitch tilt (`[-88, +10] deg`) around a 3D ground focus pivot (`bOrbitAroundGroundPivot`) with roof/sky-dome-safe multi-hit terrain sampling, local `ECC_WorldStatic` floor clearance protection (`MinCameraFloorClearanceCm`, default `95.0 cm`), world XY play-area clamping (`bEnableMapBounds`, `MapBoundsMinXY`, `MapBoundsMaxXY`), 1:1 ray-plane cursor ground-grab map dragging (`BeginCursorGrabPan`, `EndCursorGrabPan`) with damped release momentum inertia and simultaneous wheel zoom, Perspective and Orthographic projection modes (`bEnableOrthographicProjection`, `MinOrthoWidthCm`, `MaxOrthoWidthCm`, `SetOrthographicProjectionOverride`), logarithmic/exponential altitude and orthographic zoom (`bUseExponentialZoom`), closed-form projective **Zoom-to-Cursor** (`bEnableZoomToCursor`, `AddZoomDeltaAtCursor`, `AddZoomDeltaAtWorldPoint`) keeping hovered 3D landmarks pixel-locked across Perspective and Orthographic views, optional non-invasive overlay mode (`bDriveAltitudeAndPitch = false`), safe owning pawn XY sync (`bSyncOwningPawnXY`), optional vertical aerial hover, and a ready-to-use `AAdaptiveCameraStrategyPawn` delivering WASD/Arrow/Edge-Scroll pan, LMB/MMB grab-pan, cursor wheel zoom, RMB/Q-E/R-F orbit and tilt, and click-to-place world markers without input boilerplate.
-  2. **Zoom-to-Pitch Curve & Altitude-Coupled Tilt-Shift DOF:** Wide strategic altitude zoom (`550` - `95000 cm` across built-in presets, configurable up to `120000 cm`), near/far pitch and FOV interpolation, optional `UCurveFloat`, reciprocal `1 / f-stop` altitude aperture coupling, ground autofocus trace, and optional screen-space diorama focus band.
+  2. **Zoom-to-Pitch Curve & Altitude-Coupled Tilt-Shift DOF:** Wide strategic altitude zoom (`300` - `95000 cm` across built-in presets, configurable up to `120000 cm`), near/far pitch and FOV interpolation, optional `UCurveFloat`, reciprocal `1 / f-stop` altitude aperture coupling, ground autofocus trace, and optional screen-space diorama focus band.
   3. **6-Mode Blueprint-Customizable 3D World-Space `SceneDepth` Markers (4 Concurrent Slots + Unjittered NoAA LWC):** Reconstructs camera-relative `TranslatedWorld` coordinates from `SceneDepthTexture` and unjittered `ClipToTranslatedWorldNoAA` inside the single post-tonemap RDG pass so up to **4 simultaneous world markers** conform to 3D terrain relief, buildings, and units across both Perspective and Orthographic cameras without TSR/TAA shimmer or overwriting rapid clicks:
      - `TacticalScan`: Expanding radial sonar wave (`ScanWorldMaxRadiusCm`), coordinate grid (`WorldGridCellSizeCm`), and world reticle (`TriggerTacticalScanAtCursor`, `TriggerTacticalScanPulse`).
      - `UnitSelection`: World-anchored selection/regroup ring with 4 inward directional arrows (`UnitSelectionColor`).
@@ -90,23 +90,23 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 | Parameter | `Tactical Field Command` | `Miniature Tilt-Shift Diorama` | `Isometric Squad Tactics` | `Urban Construction Macro` | `Grand Map Overview` | `Heavy Siege Battlefield` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `MinZoomAltitudeCm` / `MaxZoomAltitudeCm` | `1800` / `24000` | `550` / `18000` | `900` / `6500` | `800` / `45000` | `4000` / `95000` | `1200` / `35000` |
-| `NearZoomPitchDegrees` / `FarZoomPitchDegrees` | `-55` / `-72` | `-35` / `-60` | `-32` / `-50` | `-18` / `-78` | `-58` / `-85` | `-14` / `-70` |
-| `NearZoomFOV` / `FarZoomFOV` (deg) | `60` / `56` | `54` / `50` | `56` / `52` | `62` / `56` | `60` / `54` | `64` / `56` |
-| `PanDampingSpeed` / `MomentumTilt` (deg) | `10.5` / `1.4` | `7.2` / `1.0` | `14.5` / `1.6` | `8.8` / `0.7` | `7.0` / `0.85` | `9.2` / `2.1` |
-| `bEnableAerialHover` (`Amplitude` cm) | `false` (`0.0`) | `true` (`3.0`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) |
-| `bEnableTiltShiftDOF` (`Near / Far f-stop`) | `true` (`9.0 / 7.1`) | `true` (`2.6 / 1.8`) | `true` (`4.5 / 5.6`) | `true` (`11.0 / 8.0`) | `false` (`16.0`) | `true` (`3.2 / 5.6`) |
-| `bEnableTiltShiftEdgeBlur` (`Strength`) | `false` (`0.0`) | `true` (`0.48`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) | `true` (`0.24`) |
+| `MinZoomAltitudeCm` / `MaxZoomAltitudeCm` | `450` / `30000` | `350` / `22000` | `320` / `18000` | `300` / `36000` | `1200` / `95000` | `480` / `32000` |
+| `NearZoomPitchDegrees` / `FarZoomPitchDegrees` | `-34` / `-68` | `-32` / `-64` | `-38` / `-64` | `-30` / `-70` | `-42` / `-82` | `-30` / `-68` |
+| `NearZoomFOV` / `FarZoomFOV` (deg) | `60` / `56` | `56` / `52` | `58` / `54` | `58` / `56` | `58` / `54` | `60` / `55` |
+| `PanDampingSpeed` / `MomentumTilt` (deg) | `9.5` / `1.4` | `8.0` / `1.1` | `11.5` / `1.8` | `9.5` / `0.9` | `8.5` / `0.85` | `9.5` / `1.9` |
+| `bEnableAerialHover` (`Amplitude` cm) | `false` (`0.0`) | `true` (`2.5`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) |
+| `bEnableTiltShiftDOF` (`Near / Far f-stop`) | `true` (`5.6 / 4.0`) | `true` (`2.8 / 2.0`) | `true` (`6.3 / 4.8`) | `true` (`11.0 / 8.0`) | `false` (`16.0`) | `true` (`4.0 / 5.6`) |
+| `bEnableTiltShiftEdgeBlur` (`Strength`) | `true` (`0.28`) | `true` (`0.42`) | `true` (`0.20`) | `false` (`0.0`) | `false` (`0.0`) | `true` (`0.22`) |
 | `DefaultScanMode` | `AttackOrder` | `TacticalScan` | `MoveOrder` | `ConstructOrder` | `TacticalScan` | `AttackOrder` |
 | `ScanWorldMaxRadiusCm` / `GridCellCm` | `5500` / `300` | `4500` / `250` | `3200` / `175` | `6800` / `400` | `22000` / `1200` | `7500` / `350` |
-| `Explosion Shock` (`Deg / PosCm`) | `1.8` / `24` | `1.2` / `16` | `2.6` / `36` | `Off` | `1.2` / `20` | `4.2` / `62` |
-| `Combat Proximity Rumble` | `true` (`5.5 cm`) | `true` (`3.8 cm`) | `true` (`7.5 cm`) | `false` | `false` | `true` (`11.5 cm`) |
+| `Explosion Shock` (`Deg / PosCm`) | `1.8` / `24` | `1.2` / `16` | `2.4` / `32` | `Off` | `1.2` / `20` | `4.0` / `52` |
+| `Combat Proximity Rumble` | `true` (`5.5 cm`) | `true` (`4.0 cm`) | `true` (`7.0 cm`) | `false` | `false` | `true` (`11.5 cm`) |
 
 ---
 
 ## 4. Automation Tests & Packaging
 
-Under `#if WITH_DEV_AUTOMATION_TESTS`, **19** tests run under the `AdaptiveCamera.Strategy.*` namespace:
+Under `#if WITH_DEV_AUTOMATION_TESTS`, **20** tests run under the `AdaptiveCamera.Strategy.*` namespace:
 - `AdaptiveCamera.Strategy.SpringConvergenceAndBounds`
 - `AdaptiveCamera.Strategy.ProfileLerpAndPresets`
 - `AdaptiveCamera.Strategy.AccessibilityZeroMotion`
@@ -126,6 +126,7 @@ Under `#if WITH_DEV_AUTOMATION_TESTS`, **19** tests run under the `AdaptiveCamer
 - `AdaptiveCamera.Strategy.CommercialReadinessP0P1`
 - `AdaptiveCamera.Strategy.AuditRegressions`
 - `AdaptiveCamera.Strategy.OffScreenEdgeBeaconAndMultiAlert`
+- `AdaptiveCamera.Strategy.PresetSwitchAltitudeAndManualPitchContinuity`
 
 Run headless via `UnrealEditor-Cmd.exe`:
 ```powershell

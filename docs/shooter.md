@@ -129,7 +129,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Automation Tests & Fab Packaging
 
-- **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 17 tests):**
+- **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 18 tests):**
   - `AdaptiveCamera.Shooter.SpringConvergenceAndBounds`
   - `AdaptiveCamera.Shooter.ProfileLerpAndPresets`
   - `AdaptiveCamera.Shooter.AccessibilityZeroMotion`
@@ -147,6 +147,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
   - `AdaptiveCamera.Shooter.CommercialReadinessP0P1`
   - `AdaptiveCamera.Shooter.AuditRegressions`
   - `AdaptiveCamera.Shooter.SmoothWallCollisionCloseADSConvergenceAndSprint`
+  - `AdaptiveCamera.Shooter.StandardTPSShoulderAndFreeLookOrbit`
 - **Packaging (`Config/FilterPlugin.ini`):** Includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages all 6 starter profiles, icons, shaders, and source without `Binaries/` or `Intermediate/`.
 
 ```powershell
