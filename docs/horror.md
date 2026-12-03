@@ -1,7 +1,7 @@
 # Adaptive Camera: Horror - Survival Horror, Bodycam, and VHS Camera FX (UE 5.8)
 
-**Fab Title:** `Adaptive Camera: Horror | Reactive Motion, Presets and Bonus VHS FX (Blueprint & C++)`  
-**Author:** Ricardo Pinto / Fractum Software  
+**Fab Title:** `Adaptive Camera: Horror - First-Person Camera System for Survival Horror`  
+**Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
 **Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 desktop renderers)  
 **Camera Perspective:** **First-Person Only**
@@ -46,21 +46,21 @@ Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting D
    ]
    ```
 2. Open your player `ACharacter`, `APawn`, `APlayerController`, or fixed diegetic `ACameraActor` Blueprint/C++ class, click **Add Component**, and add **Adaptive Camera: Horror Component** (`UAdaptiveCameraHorrorComponent`).
-3. On local player clients (skipping dedicated servers and remote proxies automatically), the component registers a `UAdaptiveCameraHorrorCameraModifier` on the player's `APlayerCameraManager` during `BeginPlay` (or once possessed / active `ViewTarget` for `ACameraActor`), passively samples owner movement velocity and grounded state each tick for bodycam stride cadence, and unregisters on `UnPossess()` and `EndPlay`.
+3. On local player clients (skipping dedicated servers and remote proxies automatically), the component registers a `UAdaptiveCameraHorrorCameraModifier` on the player's `APlayerCameraManager` during `BeginPlay` (or once possessed / active `ViewTarget` for `ACameraActor`), passively samples owner movement velocity and grounded state each tick for bodycam footstep bob, and unregisters on `UnPossess()` and `EndPlay`.
 
 ### Step 2 - Select, Tune, or Create a `UAdaptiveCameraHorrorProfileDataAsset`
 1. **Included Presets (`Content/Presets/` - 6 data assets):** Six adaptable Data Assets are included (enable **Show Plugin Content** in Content Browser settings):
    - `/AdaptiveCamera_Horror/Presets/DA_Horror_FoundFootageVHS` (`Found-Footage VHS`)
    - `/AdaptiveCamera_Horror/Presets/DA_Horror_BodycamParanormal` (`Bodycam Paranormal`)
-   - `/AdaptiveCamera_Horror/Presets/DA_Horror_PsychologicalDread` (`Psychological Dread`)
+   - `/AdaptiveCamera_Horror/Presets/DA_Horror_PsychologicalDread` (`Psychological Horror`)
    - `/AdaptiveCamera_Horror/Presets/DA_Horror_SurvivalHorror` (`Survival Horror`)
    - `/AdaptiveCamera_Horror/Presets/DA_Horror_PursuitPanic` (`Pursuit Panic`)
    - `/AdaptiveCamera_Horror/Presets/DA_Horror_AnalogLowLight` (`Analog Low-Light Camcorder`)
    You can also create new assets via **Right-Click -> Miscellaneous -> Data Asset -> AdaptiveCameraHorrorProfileDataAsset** or directly from the Studio panel via **Save as DataAsset...**.
 2. **Adaptive Camera: Horror Panel:** Click **Adaptive Camera: Horror** in the Level Editor Play toolbar (or open **Window / Tools -> Adaptive Camera: Horror**, Tab ID `AdaptiveCameraHorrorStudioTab`):
    - Pick a data asset from the top profile picker, click **Switch to Temp Scratch** (inside **Profile Info**) for in-memory editing, or click **Save as DataAsset...** to export a reusable asset.
-   - Load any of the 6 presets from the **Apply Base Preset** selector (**Found-Footage VHS**, **Bodycam Paranormal**, **Psychological Dread**, **Survival Horror**, **Pursuit Panic**, **Analog Low-Light Camcorder**) and adjust parameters across the **5 feature rack tabs** (**Movement and Physiology**, **Fear and Dread**, **Focus and Optics**, **Bodycam / VHS FX**, **Accessibility**), where each feature card combines an explicit enable/disable toggle with its dedicated `0% .. 100%` intensity slider and full parameter access.
-   - Under **Editor Viewport Preview**, enable **Live Preview** for instant HLSL feedback in the Level Editor viewport, toggle **A/B Split** with the divider slider, adjust **Tension Spike**, **Fear**, **Low-Light Hunt**, and **VHS Glitch**, or use **Scene Camera Sync** (**Apply to Viewport Camera** / **Revert Viewport Changes**) and **Revert Viewport** (`Ctrl+Z` supported for `ACineCameraActor`) using a transient non-saved `APostProcessVolume` (without modifying level `APostProcessVolume` actors); under **Live PIE Tester**, trigger **Tension Spike**, **Jump Scare**, **VHS Glitch**, **Dread Dolly Zoom**, and **Toggle Crouch** while running Play-In-Editor.
+   - Load any of the 6 presets from the **Apply Base Preset** selector (**Found-Footage VHS**, **Bodycam Paranormal**, **Psychological Horror**, **Survival Horror**, **Pursuit Panic**, **Analog Low-Light Camcorder**) and adjust parameters across the **4 feature rack tabs** (**Movement**, **Fear and Sanity**, **Post-Process**, **Accessibility**), where each feature card combines an explicit enable/disable toggle with its dedicated `0% .. 100%` intensity slider and full parameter access.
+   - Under **Editor Viewport Preview**, enable **Live Preview** for instant HLSL feedback in the Level Editor viewport, toggle **A/B Split** with the divider slider, adjust **Tension Spike**, **Fear**, **Low-Light Hunt**, and **VHS Glitch**, or use **Scene Camera Sync** (**Apply to Viewport Camera** / **Revert Viewport Changes**) and **Revert Viewport** (`Ctrl+Z` supported for `ACineCameraActor`) using a transient non-saved `APostProcessVolume` (without modifying level `APostProcessVolume` actors); under **Live PIE Tester**, trigger **Tension Spike**, **Jump Scare**, **VHS Glitch**, **Threat Dolly Zoom**, and **Toggle Crouch** while running Play-In-Editor.
 3. Assign your profile to `UAdaptiveCameraHorrorComponent::DefaultProfile` (and set `DefaultProfileBlendTime`, default `0.25 s`).
 4. **First-person viewmodel and Low-Light DOF Note:** Low-light presets lower f-stop (`ApertureFStop` / `PanicApertureFStop` down to `1.4` - `2.6`) to emphasize focus hunting. Keep arm and flashlight viewmodel geometry clear of the `< 30 cm` near-focus zone or adjust `ApertureFStop` / `MinFocusDistance` if near-camera geometry softens excessively. `DOFSettings.bPreserveSceneExposure` (`true` by default) compensates physical-camera exposure (`CameraISO` / `CameraShutterSpeed`) when Dynamic DOF overrides `DepthOfFieldFstop` in `AEM_Manual` scenes.
 
@@ -72,21 +72,21 @@ Call the `BlueprintCallable` / `BlueprintPure` functions on **`UAdaptiveCameraHo
 | **`SetFearLevel`** | `(float NewFear01)` | Normalized fear level (`0.0 = calm`, `1.0 = panic`). Accelerates heart BPM, breathing, handheld drift, focus hunting, stress vignette, and `PanicApertureFStop`. |
 | **`SetSanityLevel`** | `(float NewSanity01)` | Normalized sanity level (`1.0 = lucid`, `0.0 = fractured`). Drives `SanityFOVDistortion`, oscillating Dutch tilt, low-sanity desaturation, and stress vignette. |
 | **`SetAmbientLightFactor`** | `(float LightLevel01)` | Normalized ambient illumination (`1.0 = well lit`, `0.0 = pitch dark`). Amplifies `LowLightHuntingMultiplier` and VHS temporal noise in dark areas. |
-| **`TriggerTensionSpike`** | `(float Intensity = 1.0f)` | Transient adrenaline spike accelerating breathing and pulse, tightening stress vignette, and increasing low-light focus hunting. |
+| **`TriggerTensionSpike`** | `(float Intensity = 1.0f)` | Transient tension spike accelerating breathing and pulse, tightening stress vignette, and increasing low-light focus hunting. |
 | **`TriggerJumpScare`** | `(const FVector& ThreatOrigin, float Intensity = 1.0f)` | Directional camera shock impulse toward/away from `ThreatOrigin` with damped 2nd-order spring recovery, transient fear spike, and optional VHS burst. |
 | **`StartThreatDollyZoom`** / **`StartThreatDollyZoomAtLocation`** | `(AActor* ThreatActor, float Intensity = 1.0f, float BlendInTime = -1.0f)` / `(const FVector& ThreatLocation, float Intensity = 1.0f, float BlendInTime = -1.0f)` | Engages threat gaze lock-on and optical dolly zoom (`ClaustrophobicCompress` or `AbyssalStretch`; `BlendInTime < 0` uses the profile default) with collision-aware framing and look-away auto-break (`ThreatGazeAutoBreakAngleDegrees`). |
 | **`TriggerDreadDollyZoomPulse`** / **`StopThreatDollyZoom`** | `(AActor* ThreatActor, float Duration = 2.0f, float Intensity = 1.0f)` / `(float BlendOutTime = -1.0f)` | Fires a timed dolly-zoom pulse toward a threat actor or releases an active threat dolly zoom lock (`BlendOutTime < 0` uses the profile default; `IsThreatDollyZoomActive`, `GetThreatDollyZoomAlpha`, `GetThreatDollyZoomTarget`). |
 | **`SetCrouchState`** / **`ClearCrouchStateOverride`** / **`IsCrouchedState`** | `(bool bNewCrouched)` / `()` / `() const -> bool` | Optional crouch override (also auto-detected on `ACharacter`) driving crouch and stand-up camera transitions. |
 | **`TriggerVHSGlitch`** | `(float Intensity = 1.0f, float Duration = 0.45f)` | Temporary burst of horizontal VHS tracking loss, tape tearing, chroma bleed, and temporal noise. |
 | **`SwitchProfile`** | `(UAdaptiveCameraHorrorProfileDataAsset* NewProfile, float BlendTime = -1.0f)` | Blends between two profiles at runtime (`BlendTime < 0` uses `DefaultProfileBlendTime`). |
-| **`SetMovementVelocity`** | `(const FVector& NewVelocity)` | Optional manual velocity override (`cm/s`) for bodycam stride cadence when using custom movement without `UCharacterMovementComponent`. |
+| **`SetMovementVelocity`** | `(const FVector& NewVelocity)` | Optional manual velocity override (`cm/s`) for footstep bob when using custom movement without `UCharacterMovementComponent`. |
 | **`ClearMovementVelocityOverride`** | `()` | Clears manual velocity override and resumes passive `SampleOwnerVelocity()` sampling each tick. |
-| **`SetMovementGrounded`** | `(bool bGrounded)` | Optional manual grounded-state override for bodycam footstep stride cadence on custom locomotion rigs. |
+| **`SetMovementGrounded`** | `(bool bGrounded)` | Optional manual grounded-state override for footstep bob on custom locomotion rigs. |
 | **`ClearMovementGroundedOverride`** | `()` | Clears manual grounded-state override and resumes automatic grounded detection. |
 | **`GetCameraModifier`** *(pure)* | `() const -> UAdaptiveCameraHorrorCameraModifier*` | Returns the active `UAdaptiveCameraHorrorCameraModifier` managed by the component (or `nullptr`). |
 | **`GetFearLevel`** / **`GetEffectiveFearLevel`** *(pure)* | `() const -> float` | Returns base fear `[0..1]` or effective fear `[0..1]` including transient spikes and dolly boost. |
 | **`GetSanityLevel`** / **`GetEffectiveSanityLevel`** *(pure)* | `() const -> float` | Returns base sanity `[0..1]` or effective sanity `[0..1]` including transient sanity drops. |
-| **`GetAmbientLightFactor`** / **`GetCurrentHeartRateBPM`** *(pure)* | `() const -> float` | Returns current ambient illumination factor `[0..1]` or smoothed physiological heart rate in BPM. |
+| **`GetAmbientLightFactor`** / **`GetCurrentHeartRateBPM`** *(pure)* | `() const -> float` | Returns current ambient illumination factor `[0..1]` or smoothed heart rate in BPM. |
 | **`IsFocusHuntingActive`** / **`GetCurrentProfile`** *(pure)* | `() const -> bool` / `UAdaptiveCameraHorrorProfileDataAsset*` | Returns whether focus hunting is actively modulating focal distance, or returns the active profile asset. |
 
 **Runtime Overrides API (`Category = "Adaptive Camera|Runtime"` on `UAdaptiveCameraHorrorComponent` and `UAdaptiveCameraHorrorCameraModifier`):**
@@ -114,7 +114,7 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 | **`SetBypassForExternalCameraActors`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForExternalCameraActors`, default `true`) when the active ViewTarget is an external `ACameraActor` (fixed security or cutscene camera). |
 | **`GetBypassForExternalCameraActors`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for external `ACameraActor` ViewTargets is enabled. |
 
-- **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing physiology, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5/SM6, non-VR). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
+- **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing motion, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5/SM6, non-VR). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
 
 **BlueprintAssignable Component Delegates (`UAdaptiveCameraHorrorComponent`):**
 - `OnHeartbeatPulse(float HeartRateBPM)` - Broadcast on each cardiac systole cycle synced to the active horror pulse rate.
@@ -132,7 +132,7 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 
 All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `MasterIntensity = 1.0` (`0.0` disables output, `1.0` applies full configured values) and can be applied in C++/Blueprint via `UAdaptiveCameraHorrorProfileDataAsset::ApplyPresetValues(EAdaptiveCameraHorrorPresetArchetype)` or from the **Apply Base Preset** menu in **Adaptive Camera: Horror**.
 
-| Parameter | `Found-Footage VHS` | `Bodycam Paranormal` | `Psychological Dread` | `Survival Horror` | `Pursuit Panic` | `Analog Low-Light Camcorder` |
+| Parameter | `Found-Footage VHS` | `Bodycam Paranormal` | `Psychological Horror` | `Survival Horror` | `Pursuit Panic` | `Analog Low-Light Camcorder` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `BaseFOV` (deg) | `80.0` | `105.0` | `78.0` | `82.0` | `92.0` | `84.0` |
 | `BaseHeartRateBPM` / `PanicBPM` | `74` / `142` | `78` / `152` | `62` / `120` | `68` / `128` | `94` / `168` | `70` / `136` |

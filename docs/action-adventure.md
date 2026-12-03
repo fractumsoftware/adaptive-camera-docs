@@ -1,7 +1,7 @@
 # Adaptive Camera: Action - Adventure - Third-Person Combat Camera and Impact FX (UE 5.8)
 
-**Fab Title:** `Adaptive Camera: Action - Adventure | Lock-On, Presets and Bonus FX (Blueprint & C++)`  
-**Author:** Ricardo Pinto / Fractum Software  
+**Fab Title:** `Adaptive Camera: Action - Adventure - Third-Person Lock-On Camera System`  
+**Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
 **Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 desktop renderers)
 
@@ -21,7 +21,7 @@ Blueprint-ready third-person camera modifier cooperating with `USpringArmCompone
 | Module | Type | `LoadingPhase` | `PlatformAllowList` | Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | **`AdaptiveCameraAction`** | `Runtime` | `PostConfigInit` | `Win64`, `Linux` | Mounts `/Plugin/AdaptiveCamera_Action` (`Shaders/AdaptiveCameraActionFX.usf`), registers `r.AdaptiveCameraAction.Enable` and `r.AdaptiveCameraAction.Debug` CVars, registers `FAdaptiveCameraActionViewExtension` after `FCoreDelegates::GetOnPostEngineInit()`, and provides the runtime classes (`UAdaptiveCameraActionProfileDataAsset`, `UAdaptiveCameraActionCameraModifier`, `UAdaptiveCameraActionComponent`, `UAdaptiveCameraActionAnimNotify`, and `FAdaptiveCameraAction*` structs). Zero editor dependencies. |
-| **`AdaptiveCameraActionEditor`** | `Editor` | `PostEngineInit` | `Win64`, `Linux` | Registers `FAdaptiveCameraActionEditorStyle` (`Resources/Icon128.png`, `Resources/IconToolbar.svg`), the dockable **Adaptive Camera: Action - Adventure** panel (`AdaptiveCameraActionStudioTab`) via `FGlobalTabmanager`, and the Play toolbar button (`AdaptiveCameraActionStudioToolbarButton`) under `AdaptiveCameraActionToolbar`, providing a unified top profile/preset bar and **5 feature rack tabs** (**Third-Person**, **Combat and Lock-On**, **DOF and Dialogue**, **Impact and Health FX**, **Accessibility**), Live Preview, A/B Split Compare, Save as DataAsset (under `/Game/`), Apply/Revert Viewport (on selected actors/volumes), and Live PIE impulse/state testing. |
+| **`AdaptiveCameraActionEditor`** | `Editor` | `PostEngineInit` | `Win64`, `Linux` | Registers `FAdaptiveCameraActionEditorStyle` (`Resources/Icon128.png`, `Resources/IconToolbar.svg`), the dockable **Adaptive Camera: Action - Adventure** panel (`AdaptiveCameraActionStudioTab`) via `FGlobalTabmanager`, and the Play toolbar button (`AdaptiveCameraActionStudioToolbarButton`) under `AdaptiveCameraActionToolbar`, providing a unified top profile/preset bar and **4 feature rack tabs** (**Third-Person**, **Combat and Lock-On**, **Post-Process**, **Accessibility**), Live Preview, A/B Split Compare, Save as DataAsset (under `/Game/`), Apply/Revert Viewport (on selected actors/volumes), and Live PIE impulse/state testing. |
 
 - **Render Thread and HLSL Pipeline (`/Plugin/AdaptiveCamera_Action`):**
   - The global pixel shader `FAdaptiveCameraActionFXPS` (`Shaders/AdaptiveCameraActionFX.usf`, entry point `MainPS`) runs at `EPostProcessingPass::Tonemap` via RDG (`AddDrawScreenPass`), clamping all `Texture2DSampleLevel` UVs to `[Input_UVViewportBilinearMin, Input_UVViewportBilinearMax]`.
@@ -51,7 +51,7 @@ Blueprint-ready third-person camera modifier cooperating with `USpringArmCompone
    - `/AdaptiveCamera_Action/Presets/DA_Action_NarrativeExploration` (`Narrative Exploration`)
    All 6 starter profiles are designed as customizable baselines that you can tune or duplicate per combat style or encounter.
 2. **Adaptive Camera: Action - Adventure Panel:** Open from the Level Editor Play toolbar (`AdaptiveCameraActionStudioTab`):
-   - Use the top profile/preset bar to load any of the 6 starter profiles from the 3x2 **Apply Preset** selector, and edit parameters across the **5 feature rack tabs** (**Third-Person**, **Combat and Lock-On**, **DOF and Dialogue**, **Impact and Health FX**, **Accessibility**).
+   - Use the top profile/preset bar to load any of the 6 starter profiles from the 3x2 **Apply Preset** selector, and edit parameters across the **4 feature rack tabs** (**Third-Person**, **Combat and Lock-On**, **Post-Process**, **Accessibility**).
    - Use **Live Preview**, **A/B Split Compare**, **Save as DataAsset...**, **Apply to Viewport** / **Revert Viewport** (`Ctrl+Z` on selected Camera/Post Process actors), and **Live PIE Tester** (**Test Parry**, **Test Critical Hit**, **Test Hit-Stop**, **Test Rack Focus**, **Test Dialogue**, **Test Low Health**, **Test Heal**).
 3. **`USpringArmComponent` and Camera Collision Note:** `UAdaptiveCameraActionCameraModifier` cooperates with `USpringArmComponent` setups (with or without `bUsePawnControlRotation`) and sweeps the complete camera offset (including diagonal and boss low-angle lock-on framing and two-shot dialogue offsets) against `ECC_Camera` (`bPreventCameraObstruction`, `CollisionProbeSize`).
 

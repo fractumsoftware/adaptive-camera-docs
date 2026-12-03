@@ -1,7 +1,7 @@
 # Adaptive Camera: Strategy (UE 5.8)
 
-**Fab Title:** `Adaptive Camera: Strategy | Pan, DOF, and Map Scan (Blueprint & C++)`  
-**Author:** Ricardo Pinto / Fractum Software  
+**Fab Title:** `Adaptive Camera: Strategy - Complete Camera System for Strategy Games`  
+**Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
 **Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 desktop renderers)
 
@@ -20,7 +20,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
   3. **6-Mode Blueprint-Customizable 3D World-Space `SceneDepth` Markers (Up to 4 Concurrent):** Reconstructs `SceneDepthTexture` in world space with LWC support inside the single post-tonemap RDG pass so up to **4 simultaneous world markers** conform to terrain, buildings, and units across perspective and orthographic views:
      - `TacticalScan`: Expanding radial sonar wave (`ScanWorldMaxRadiusCm`), coordinate grid (`WorldGridCellSizeCm`), and world reticle (`TriggerTacticalScanAtCursor`, `TriggerTacticalScanPulse`).
      - `UnitSelection`: World-anchored selection/regroup ring with 4 inward directional arrows (`UnitSelectionColor`).
-     - `AttackOrder`: High-contrast tactical red crosshair marker with diagonal strike ticks (`AttackOrderColor`).
+     - `AttackOrder`: High-contrast red crosshair marker with diagonal strike ticks (`AttackOrderColor`).
      - `DefenseOrder`: Upright SDF shield emblem inside dual hexagonal/circular bastion rings (`DefenseOrderColor`).
      - `MoveOrder`: Waypoint beacon rings with central directional chevron (`MoveOrderColor`).
      - `ConstructOrder`: Architectural square building plot with corner brackets and interior foundation sub-grid (`ConstructOrderColor`).
@@ -33,7 +33,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 | Module | Type | `LoadingPhase` | `PlatformAllowList` | Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | **`AdaptiveCameraStrategy`** | `Runtime` | `PostConfigInit` | `Win64`, `Linux` | Mounts `/Plugin/AdaptiveCamera_Strategy` (`Shaders/AdaptiveCameraStrategyFX.usf`), registers `r.AdaptiveCameraStrategy.Enable` and `r.AdaptiveCameraStrategy.Debug` CVars, manages `FAdaptiveCameraStrategyViewExtension`, and provides runtime classes (`AAdaptiveCameraStrategyPawn`, `UAdaptiveCameraStrategyProfileDataAsset`, `UAdaptiveCameraStrategyCameraModifier`, `UAdaptiveCameraStrategyComponent`, `UAdaptiveCameraStrategyCombatZoneComponent`, `UAdaptiveCameraStrategyAnimNotify`, and `FAdaptiveCameraStrategy*` structs). Zero editor UI dependencies. |
-| **`AdaptiveCameraStrategyEditor`** | `Editor` | `PostEngineInit` | `Win64`, `Linux` | Registers `FAdaptiveCameraStrategyEditorStyle` (`Resources/Icon128.png`, `Resources/IconToolbar.svg`), the dockable Studio panel (`AdaptiveCameraStrategyStudioTab`) via `FGlobalTabmanager`, and the Play toolbar button (`AdaptiveCameraStrategyStudioToolbarButton` under `AdaptiveCameraStrategyToolbar`), supporting **4 feature rack tabs** (`Pan and Zoom`, `tilt-shift DOF`, `Scan, Alerts, and Shock`, `Accessibility`), top profile/preset bar, Live Preview, A/B Split Compare, Save as DataAsset (under `/Game/`), Revert Viewport, and Live PIE Testing. |
+| **`AdaptiveCameraStrategyEditor`** | `Editor` | `PostEngineInit` | `Win64`, `Linux` | Registers `FAdaptiveCameraStrategyEditorStyle` (`Resources/Icon128.png`, `Resources/IconToolbar.svg`), the dockable Studio panel (`AdaptiveCameraStrategyStudioTab`) via `FGlobalTabmanager`, and the Play toolbar button (`AdaptiveCameraStrategyStudioToolbarButton` under `AdaptiveCameraStrategyToolbar`), supporting **4 feature rack tabs** (`Pan and Zoom`, `Shock and Rumble`, `Post-Process`, `Accessibility`), top profile/preset bar, Live Preview, A/B Split Compare, Save as DataAsset (under `/Game/`), Revert Viewport, and Live PIE Testing. |
 
 ---
 
@@ -54,7 +54,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
    - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_GrandMapOverview` (`Grand Map Overview`)
    - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_HeavySiegeBattlefield` (`Heavy Siege Battlefield`)
    All 6 starter profiles serve as customizable baselines that can be tuned or duplicated for any strategy, tactics, 4X, or urban planning scale.
-2. **Studio panel (`AdaptiveCameraStrategyStudioTab`):** Open from the Level Editor Play toolbar to load any of the 6 starter profiles from the 3x2 **Apply Preset** selector in the top profile bar, tune parameters across **4 feature rack tabs** (**Pan and Zoom**, **tilt-shift DOF**, **Scan, Alerts, and Shock**, **Accessibility**), inspect **Live Preview** and **A/B Split Compare**, save new Data Assets under `/Game/`, apply/revert viewport previews (`Ctrl+Z`), or trigger 3D world shader modes in **Live PIE Tester**.
+2. **Studio panel (`AdaptiveCameraStrategyStudioTab`):** Open from the Level Editor Play toolbar to load any of the 6 starter profiles from the 3x2 **Apply Preset** selector in the top profile bar, tune parameters across **4 feature rack tabs** (**Pan and Zoom**, **Shock and Rumble**, **Post-Process**, **Accessibility**), inspect **Live Preview** and **A/B Split Compare**, save new Data Assets under `/Game/`, apply/revert viewport previews (`Ctrl+Z`), or trigger 3D world shader modes in **Live PIE Tester**.
 
 ### Step 3 - Connect Blueprint Events, Runtime Overrides, and Animation Notifies
 
