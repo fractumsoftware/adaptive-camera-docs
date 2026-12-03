@@ -1,5 +1,5 @@
 title: Adaptive Camera Suite - Official Documentation
-description: Standalone Unreal Engine 5.8 C++ Camera, Depth of Field, and Post-Tonemap RDG HLSL Plugins by Fractum Software (Win64 & Linux).
+description: Standalone Unreal Engine 5.8 C++ camera, depth of field, and post-tonemap RDG HLSL plugins by Fractum Software (Win64 and Linux).
 theme: jekyll-theme-midnight
 plugins:
   - jekyll-relative-links

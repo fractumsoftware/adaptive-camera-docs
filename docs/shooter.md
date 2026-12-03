@@ -1,46 +1,46 @@
-# Adaptive Camera: Shooter - First-Person & Third-Person Camera & Optical FX (UE 5.8)
+# Adaptive Camera: Shooter - First-Person and Third-Person Camera and Optical FX (UE 5.8)
 
-**Fab Title:** `Adaptive Camera: Shooter | Dynamic Motion, Presets & Bonus FX (Blueprint & C++)`  
+**Fab Title:** `Adaptive Camera: Shooter | Dynamic Motion, Presets and Bonus FX (Blueprint & C++)`  
 **Author:** Ricardo Pinto / Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 Desktop Renderers)
+**Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 desktop renderers)
 
 Blueprint-ready first-person and third-person shooter camera modifier, raycast autofocus DOF, accessibility scaling, animation notifies, and post-tonemap HLSL optical shader pass with 6 adaptable starter `UDataAsset` profiles (`Modern FPS`, `Classic FPS`, `Sniper Optics`, `Tactical TPS`, `Modern TPS`, `Hero Shooter`) in **Unreal Engine 5.8**.
 
 ---
 
-## 1. Architecture & Modules
+## 1. Architecture and Modules
 
 **Adaptive Camera: Shooter** (`Plugins/AdaptiveCamera_Shooter/`) is a standalone C++ plugin with no external plugin or game-module dependencies. It can be installed on its own or alongside the other plugins in the **Adaptive Camera** suite (`Adaptive Camera: Horror`, `Adaptive Camera: Action - Adventure`, `Adaptive Camera: Strategy`) in the same project.
 
 - **Public Symbol Prefix:** `UAdaptiveCameraShooter*`, `FAdaptiveCameraShooter*`, and `EAdaptiveCameraShooter*`; primary asset type `AdaptiveCameraShooterProfile`.
 - **Feature Scope:**
-  - **First-Person & Third-Person Support:** Profile-level `EAdaptiveCameraShooterPerspectiveMode` (`FirstPerson`, `ThirdPerson`) with optional Third-Person perspective lock (`bLockThirdPersonPerspective` and `bLockThirdPersonWhileScoped`), optional incoming FOV preservation (`bUseIncomingBaseFOV`), and runtime overrides (`SetPerspectiveMode`, `SetShoulderSide`, `ToggleShoulderSide`, `SetCrouchState`, `IsThirdPersonPerspectiveLocked`). Third-Person mode provides configurable over-the-shoulder framing, crosshair-aligned shoulder swaps (`bEnableThirdPersonShoulderConvergence`, `ThirdPersonConvergenceDistance`), crouch camera transitions (`ThirdPersonCrouchVerticalOffset`), ADS tightening, `ECC_Camera` collision avoidance, and independent 3P scaling for stride, breathing, recoil, reload, and grenade motion.
-  - **Sniper Scope Mode, Variable ADS Zoom & Long-Range Autofocus (`Sniper Optics`):** High-magnification scope FOV (`88 / 16 deg`, DataAsset `ADSFOV` range `[5..95 deg]`) with runtime variable zoom overrides (`[5..115 deg]` via `SetADSZoomFOVOverride`, `SetWeaponZoomMagnification`, `AdjustADSZoomFOV`, `ClearADSZoomFOVOverride`, `GetEffectiveADSFOV`), FOV-scaled look sensitivity query (`GetRecommendedLookSensitivityScale`), camera-forward raycast autofocus up to `1000 m` (`MaxFocusTraceDistance`, ignoring owner pawn and attached weapons), telephoto diaphragm DOF (`ADSApertureFStop = 1.8`), and a reactive HLSL ocular mask (`bEnableSniperScope`) combining circular lens defocus, eye-relief shadow, and reticle parallax driven by turn inertia, breathing, stride, and recoil. Assign any custom `1:1` or `16:9` RGBA `UTexture2D` reticle (`SniperScopeCustomTexture`, resolved via `FRHITextureReference`) or use the built-in HLSL mil-dot reticle (`nullptr` default).
-  - **Locomotion, Lean/ADS Weapon Sync & Combat Kinematics:** Procedural damped-spring weapon recoil, variable ADS zoom and dual hip/ADS aperture DOF with optional near-weapon ADS depth blur (`bEnableADSNearWeaponBlur`), `A/D` lateral strafe roll (`MaxStrafeRollDegrees`), sprint camera motion (`bEnableSprintCameraMotion`), crouch transitions, tactical `Q/E` corner peeking (`LeanInterpSpeed`, `LeanHorizontalOffset`, `LeanForwardPeekOffset`) coupled to the 1P weapon (`GetFirstPersonLeanWeaponTransform`, `GetFirstPersonADSWeaponMicroMotion`, `GetFirstPersonViewmodelSyncTransform`, `SetLeanWeaponComponent`), jump and landing camera motion (`TriggerJump`, `LandingImpactMaxDropCm`), synchronized reload camera motion (`TriggerReloadCameraMotion`), quick and held grenade throw motion (`StartGrenadeWindup`, `ReleaseGrenadeThrow`, `GetGrenadeCookAlpha`), and explosion shockwaves (`TriggerExplosionShock`).
-  - **Passive Temporal Suppression vs. Directional Damage Mask:** `SetSuppressionLevel` and `TriggerSuppression` drive a non-vibrating passive incoming-fire state (`SuppressionSustainDuration` + progressive decay) with peripheral tunnel vignette, progressive desaturation, and world blur. `TriggerDamageImpact` applies directional whiplash and an edge-anchored HLSL damage indicator.
-  - **Flashbang Blindness & Visual Recovery:** `TriggerFlashbang` holds opaque white or Dark Slate blindness (`bUseDarkFlashbang` and `bReduceFlashIntensity` supported) followed by an extended stuck-frame and ghost shadow-frame recovery trail.
-- **`MasterIntensity` Scaling:** The profile asset (`UAdaptiveCameraShooterProfileDataAsset::MasterIntensity`, default `0.65`) and every category struct (`MasterIntensity`, default `1.0`, range `[0.0 .. 1.0]`) expose independent intensity scalars, where `0.0` disables involuntary output and `1.0` applies full configured values without compounding attenuation. Voluntary Third-Person shoulder, crouch, and ADS framing remains active regardless of `MasterIntensity` or `MotionIntensityScale`.
+  - **First-person and third-person support:** Profile-level `EAdaptiveCameraShooterPerspectiveMode` (`FirstPerson`, `ThirdPerson`) with optional third-person perspective lock (`bLockThirdPersonPerspective` and `bLockThirdPersonWhileScoped`), optional incoming FOV preservation (`bUseIncomingBaseFOV`), and runtime overrides (`SetPerspectiveMode`, `SetShoulderSide`, `ToggleShoulderSide`, `SetCrouchState`, `IsThirdPersonPerspectiveLocked`). third-person mode provides configurable over-the-shoulder framing, crosshair-aligned shoulder swaps (`bEnableThirdPersonShoulderConvergence`, `ThirdPersonConvergenceDistance`), crouch camera transitions (`ThirdPersonCrouchVerticalOffset`), ADS tightening, `ECC_Camera` collision avoidance, and independent 3P scaling for stride, breathing, recoil, reload, and grenade motion.
+  - **Sniper scope mode, Variable ADS Zoom, and Long-Range Autofocus (`Sniper Optics`):** High-magnification scope FOV (`88 / 16 deg`, DataAsset `ADSFOV` range `[5..95 deg]`) with runtime variable zoom overrides (`[5..115 deg]` via `SetADSZoomFOVOverride`, `SetWeaponZoomMagnification`, `AdjustADSZoomFOV`, `ClearADSZoomFOVOverride`, `GetEffectiveADSFOV`), FOV-scaled look sensitivity query (`GetRecommendedLookSensitivityScale`), camera-forward raycast autofocus up to `1000 m` (`MaxFocusTraceDistance`, ignoring owner pawn and attached weapons), telephoto diaphragm DOF (`ADSApertureFStop = 1.8`), and a reactive HLSL ocular mask (`bEnableSniperScope`) combining circular lens defocus, eye-relief shadow, and reticle parallax driven by turn inertia, breathing, stride, and recoil. Assign any custom `1:1` or `16:9` RGBA `UTexture2D` reticle (`SniperScopeCustomTexture`, resolved via `FRHITextureReference`) or use the built-in HLSL mil-dot reticle (`nullptr` default).
+  - **Locomotion, Lean/ADS Weapon Sync, and Combat Kinematics:** Procedural damped-spring weapon recoil, variable ADS zoom and dual hip/ADS aperture DOF with optional near-weapon ADS depth blur (`bEnableADSNearWeaponBlur`), `A/D` lateral strafe roll (`MaxStrafeRollDegrees`), sprint camera motion (`bEnableSprintCameraMotion`), crouch transitions, tactical `Q/E` corner peeking (`LeanInterpSpeed`, `LeanHorizontalOffset`, `LeanForwardPeekOffset`) coupled to the 1P weapon (`GetFirstPersonLeanWeaponTransform`, `GetFirstPersonADSWeaponMicroMotion`, `GetFirstPersonViewmodelSyncTransform`, `SetLeanWeaponComponent`), jump and landing camera motion (`TriggerJump`, `LandingImpactMaxDropCm`), synchronized reload camera motion (`TriggerReloadCameraMotion`), quick and held grenade throw motion (`StartGrenadeWindup`, `ReleaseGrenadeThrow`, `GetGrenadeCookAlpha`), and explosion shockwaves (`TriggerExplosionShock`).
+  - **Passive temporal suppression vs. directional damage mask:** `SetSuppressionLevel` and `TriggerSuppression` drive a non-vibrating passive incoming-fire state (`SuppressionSustainDuration` + progressive decay) with peripheral tunnel vignette, progressive desaturation, and world blur. `TriggerDamageImpact` applies directional whiplash and an edge-anchored HLSL damage indicator.
+  - **Flashbang blindness and visual recovery:** `TriggerFlashbang` holds opaque white or dark slate blindness (`bUseDarkFlashbang` and `bReduceFlashIntensity` supported) followed by an extended stuck-frame and ghost shadow-frame recovery trail.
+- **`MasterIntensity` Scaling:** The profile asset (`UAdaptiveCameraShooterProfileDataAsset::MasterIntensity`, default `0.65`) and every category struct (`MasterIntensity`, default `1.0`, range `[0.0 .. 1.0]`) expose independent intensity scalars, where `0.0` disables involuntary output and `1.0` applies full configured values without compounding attenuation. Voluntary third-person shoulder, crouch, and ADS framing remains active regardless of `MasterIntensity` or `MotionIntensityScale`.
 - **Module Breakdown (`AdaptiveCamera_Shooter.uplugin`):**
 
 | Module | Type | `LoadingPhase` | `PlatformAllowList` | Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
 | **`AdaptiveCameraShooter`** | `Runtime` | `PostConfigInit` | `Win64`, `Linux` | Mounts `/Plugin/AdaptiveCamera_Shooter` (`Shaders/AdaptiveCameraShooterFX.usf`), registers CVars `r.AdaptiveCameraShooter.Enable` and `r.AdaptiveCameraShooter.Debug`, registers `FAdaptiveCameraShooterViewExtension` after `FCoreDelegates::OnPostEngineInit`, and provides `UAdaptiveCameraShooterProfileDataAsset`, `UAdaptiveCameraShooterCameraModifier`, `UAdaptiveCameraShooterComponent`, `UAdaptiveCameraShooterAnimNotify`, and `FAdaptiveCameraShooter*` structs. Zero editor dependencies. |
-| **`AdaptiveCameraShooterEditor`** | `Editor` | `PostEngineInit` | `Win64`, `Linux` | Registers `FAdaptiveCameraShooterEditorStyle` (`Resources/Icon128.png`, `Resources/IconToolbar.svg`), the dockable **Adaptive Camera: Shooter** panel (Tab ID: `AdaptiveCameraShooterStudioTab`) via `FGlobalTabmanager`, and the Play toolbar button (`AdaptiveCameraShooterStudioToolbarButton`) in `LevelEditor.LevelEditorToolBar.PlayToolBar` (`AdaptiveCameraShooterToolbar`). Provides 5 Modular Feature Rack tabs (**Movement**, **Combat & ADS**, **DOF & Optics**, **Post-Process FX**, **Accessibility**), top-bar preset selector and Save as DataAsset (under `/Game/`), Live Preview (ADS, Suppression, Damage, Flashbang), A/B Split Compare, **Scene Camera Sync -> Apply to Viewport Camera** / **Revert Viewport** (`Ctrl+Z`), and Live PIE Impulse Testing. |
+| **`AdaptiveCameraShooterEditor`** | `Editor` | `PostEngineInit` | `Win64`, `Linux` | Registers `FAdaptiveCameraShooterEditorStyle` (`Resources/Icon128.png`, `Resources/IconToolbar.svg`), the dockable **Adaptive Camera: Shooter** panel (Tab ID: `AdaptiveCameraShooterStudioTab`) via `FGlobalTabmanager`, and the Play toolbar button (`AdaptiveCameraShooterStudioToolbarButton`) in `LevelEditor.LevelEditorToolBar.PlayToolBar` (`AdaptiveCameraShooterToolbar`). Provides 5 feature rack tabs (**Movement**, **Combat and ADS**, **DOF and Optics**, **Post-Process FX**, **Accessibility**), top-bar preset selector and Save as DataAsset (under `/Game/`), Live Preview (ADS, Suppression, Damage, Flashbang), A/B Split Compare, **Scene Camera Sync -> Apply to Viewport Camera** / **Revert Viewport** (`Ctrl+Z`), and Live PIE Impulse Testing. |
 
-- **Render Thread, Isolation & HLSL Pipeline (`/Plugin/AdaptiveCamera_Shooter`):**
+- **Render Thread, Isolation, and HLSL Pipeline (`/Plugin/AdaptiveCamera_Shooter`):**
   - The global pixel shader `FAdaptiveCameraShooterFXPS` (`Shaders/AdaptiveCameraShooterFX.usf`) runs at `EPostProcessingPass::Tonemap` via RDG (`AddDrawScreenPass`), capturing and sampling per-slot `IPooledRenderTarget` stuck-frames during active flashbang recovery and releasing pooled targets when inactive.
-  - **Per-Viewport & Split-Screen Isolation:** `FAdaptiveCameraShooterViewExtension` isolates runtime slots keyed by `(Scene, LocalPlayerIndex)` (`MaxSupportedLocalPlayers = 4`, `MaxRuntimeShaderSlots = 16`) via `SetRuntimePassParameters_GameThread` from the editor viewport preview slot (`SetEditorPreviewPassParameters_GameThread`), skipping scene/reflection/planar captures.
-  - **ViewRect Handling:** Maps `UVAndScreenPos.xy` through `Input_UVViewportMin` and `Input_UVViewportSizeInverse` and clamps all sample UVs (including suppression blur taps, stuck-frame/shadow-frame UVs, and chromatic shift taps) to `[Input_UVViewportBilinearMin, Input_UVViewportBilinearMax]` for Screen Percentage, split-screen, and Movie Render Queue compatibility.
+  - **Per-Viewport and Split-Screen Isolation:** `FAdaptiveCameraShooterViewExtension` isolates runtime slots keyed by `(Scene, LocalPlayerIndex)` (`MaxSupportedLocalPlayers = 4`, `MaxRuntimeShaderSlots = 16`) via `SetRuntimePassParameters_GameThread` from the editor viewport preview slot (`SetEditorPreviewPassParameters_GameThread`), skipping scene/reflection/planar captures.
+  - **ViewRect Handling:** Maps `UVAndScreenPos.xy` through `Input_UVViewportMin` and `Input_UVViewportSizeInverse` and clamps all sample UVs (including suppression blur taps, stuck-frame/shadow-frame UVs, and chromatic shift taps) to `[Input_UVViewportBilinearMin, Input_UVViewportBilinearMax]` for screen percentage, split-screen, and Movie Render Queue compatibility.
   - **Console Variables:**
     - `r.AdaptiveCameraShooter.Enable` (default `1`, `ECVF_RenderThreadSafe`): globally enables or disables the HLSL post-tonemap pass.
     - `r.AdaptiveCameraShooter.Debug` (default `0`, `ECVF_RenderThreadSafe`): draws a top diagnostic telemetry bar inside the active `ViewRect` showing MasterIntensity, Optics, Suppression, Damage Impact, and Flashbang levels.
 
 ---
 
-## 2. Installation & Integration
+## 2. Installation and Integration
 
-### Step 1 - Enable the Plugin & Add `UAdaptiveCameraShooterComponent`
+### Step 1 - Enable the Plugin and Add `UAdaptiveCameraShooterComponent`
 1. Copy `AdaptiveCamera_Shooter/` into `<PathToProject>/Plugins/` and enable it under **Edit -> Plugins -> Camera -> Adaptive Camera: Shooter** or in `<PathToProject>.uproject`:
    ```json
    "Plugins": [
@@ -51,7 +51,7 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
 3. The component guards against dedicated servers and non-local pawns, registering `UAdaptiveCameraShooterCameraModifier` on the owning local player's `APlayerCameraManager` during `BeginPlay` (and across possession/respawn transitions), auto-sampling `ACharacter` crouch, jump/fall, and landing states, and optionally driving an attached 1P weapon `USceneComponent` during `Q/E` lean (`SetLeanWeaponComponent`).
 
 ### Step 2 - Select, Customize, or Save a `UAdaptiveCameraShooterProfileDataAsset`
-1. **Included Adaptable Starter Profiles (`Content/Presets/` - 6 Data Assets):**
+1. **Included Adaptable Starter Profiles (`Content/Presets/` - 6 data assets):**
    - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_TacticalMilSim` (`Modern FPS` - `FirstPerson` locked, `90 / 62 deg` FOV)
    - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_ClassicFPS` (`Classic FPS` - `FirstPerson` locked, `102 / 86 deg` FOV, zero DOF)
    - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_SniperADS` (`Sniper Optics` - `FirstPerson` default with 3P-compatible scope entry and scoped 3P lock, `88 / 16 deg` FOV, reactive HLSL Sniper Scope)
@@ -60,12 +60,12 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
    - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_HeroShooter` (`Hero Shooter` - `ThirdPerson`, `+125 cm` pullback, `98 / 78 deg` FOV)
    All built-in profiles serve as adaptable starting baselines that you can duplicate, customize, or save as new `UDataAsset` profiles for each weapon or stance.
 2. **Adaptive Camera: Shooter Panel:** Open from the Level Editor Play toolbar (`AdaptiveCameraShooterStudioTab`):
-   - Switch presets from the top header bar (`3x2` **Apply Base Preset** selector, **Profile Info**, **Save as DataAsset...**, **Master Intensity**, and **Bypass**) and edit parameters across the **5 Modular Feature Rack tabs** (**Movement**, **Combat & ADS**, **DOF & Optics**, **Post-Process FX**, **Accessibility**), where every feature card pairs an explicit enable/disable toggle with its dedicated `0% .. 100%` intensity bar and direct parameter controls.
+   - Switch presets from the top header bar (`3x2` **Apply Base Preset** selector, **Profile Info**, **Save as DataAsset...**, **Master Intensity**, and **Bypass**) and edit parameters across the **5 feature rack tabs** (**Movement**, **Combat and ADS**, **DOF and Optics**, **Post-Process FX**, **Accessibility**), where every feature card pairs an explicit enable/disable toggle with its dedicated `0% .. 100%` intensity bar and direct parameter controls.
    - Use **Live Preview**, **A/B Split Compare**, **Scene Camera Sync -> Apply to Viewport Camera** / **Revert Viewport** (`Ctrl+Z`), and **Live PIE Tester** (**Recoil**, **Suppression**, **Damage**, **Explosion**, **Grenade**, **Reload**, **Flashbang**, **Landing**, **Jump**, **Toggle ADS**, **Lean: Center/Left/Right**).
 
-### Step 3 - Connect Blueprint Events, Delegates & Animation Notifies
+### Step 3 - Connect Blueprint Events, Delegates, and Animation Notifies
 
-| Blueprint / C++ API | Signature & Defaults | Gameplay Usage |
+| Blueprint / C++ API | Signature and Defaults | Gameplay Usage |
 | :--- | :--- | :--- |
 | **`TriggerRecoil`** | `(float Intensity = 1.0, float HorizontalBias = 0.0)` | Damped-spring weapon recoil impulse on fire (scaled in 3P by `ThirdPersonHipRecoilScale` / `ThirdPersonADSRecoilScale`). |
 | **`TriggerReloadCameraMotion`** | `(float DurationOverride = -1.0, float Intensity = 1.0)` | Synchronized reload camera motion, scaled in 3P by `ThirdPersonReloadMotionScale`. |
@@ -95,18 +95,18 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
 - **BlueprintAssignable Delegates:** `OnRecoilTriggered`, `OnSuppressionTriggered`, `OnDamageImpactTriggered`, `OnExplosionShockTriggered`, `OnFlashbangTriggered`, `OnLandingImpactTriggered`, `OnGrenadeThrowTriggered`, `OnReloadCameraMotionTriggered`, `OnJumpTriggered`, `OnShoulderSideChanged`.
 - **Animation Notify (`UAdaptiveCameraShooterAnimNotify`):** Supports `Recoil`, `Suppression`, `DamageImpact`, `ExplosionShock`, `Flashbang`, `LandingImpact`, `GrenadeThrow`, `ReloadCameraMotion`, and `JumpTakeoff`.
 
-### Runtime Overrides & Perspective API (`Category = "Adaptive Camera|Runtime"`)
+### Runtime Overrides and Perspective API (`Category = "Adaptive Camera|Runtime"`)
 Exposed identically on **`UAdaptiveCameraShooterComponent`** and **`UAdaptiveCameraShooterCameraModifier`**: `SetPerspectiveMode`, `ClearPerspectiveModeOverride`, `GetPerspectiveMode`, `HasPerspectiveModeOverride`, `IsThirdPersonPerspectiveLocked`, `SetShoulderSide`, `ToggleShoulderSide`, `GetShoulderSide`, `SetCrouchState`, `ClearCrouchStateOverride`, `IsCrouchedState`, `SetMasterIntensityOverride`, `ClearMasterIntensityOverride`, `SetRuntimeMasterIntensityScale`, `ClearRuntimeMasterIntensityScale`, `GetEffectiveMasterIntensity`, `SetAccessibilityOverrides`, `ClearAccessibilityOverrides`, `SetMotionIntensityScale`, `SetCameraRollScale`, `SetChromaticAberrationScale`, `SetReduceFlashIntensity`, `SetUseDarkFlashbang`, `SetBypassForCineCamera`, and `SetBypassForExternalCameraActors`.
 
-### Shipping, Renderer & Asset Manager Notes
-- **SDR Post-Tonemap, HDR Auto-Bypass & Forward MSAA:** `AdaptiveCameraShooterFX.usf` targets desktop SDR post-tonemap output (`r.HDR.EnableHDROutput 0`, SM5/SM6, non-VR) and automatically bypasses the post-tonemap pass when HDR display output is active (`bIsHDR`, HDR render target format, or `r.HDR.EnableHDROutput != 0`). Depth-gated 1P near blur is bypassed automatically when Forward Shading MSAA (`NumSamples > 1`) is active.
+### Shipping, Renderer, and Asset Manager Notes
+- **SDR Post-Tonemap, HDR Auto-Bypass, and Forward MSAA:** `AdaptiveCameraShooterFX.usf` targets desktop SDR post-tonemap output (`r.HDR.EnableHDROutput 0`, SM5/SM6, non-VR) and automatically bypasses the post-tonemap pass when HDR display output is active (`bIsHDR`, HDR render target format, or `r.HDR.EnableHDROutput != 0`). Depth-gated 1P near blur is bypassed automatically when Forward Shading MSAA (`NumSamples > 1`) is active.
 - **Asset Manager Cooking (`UPrimaryDataAsset`):** Direct `DefaultProfile` or Blueprint `SoftObjectPtr` references cook automatically. When loading `AdaptiveCameraShooterProfile` assets dynamically by `FPrimaryAssetId` in a packaged **Shipping** build, register **`AdaptiveCameraShooterProfile`** under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**, include directory **`/AdaptiveCamera_Shooter/Presets`**, and set **`CookRule = AlwaysCook`**.
 
 ---
 
-## 3. Adaptable Starter Profiles Summary (6 Built-In Data Assets)
+## 3. Adaptable Starter Profiles Summary (6 Built-In data assets)
 
-All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each category `MasterIntensity = 1.0`, and remain open for per-project tuning in the Studio Panel or DataAsset editor.
+All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each category `MasterIntensity = 1.0`, and remain open for per-project tuning in the Studio panel or DataAsset editor.
 
 | Parameter | `Modern FPS` (1P) | `Classic FPS` (1P) | `Sniper Optics` (1P/3P) | `Tactical TPS` (3P) | `Modern TPS` (3P) | `Hero Shooter` (3P) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -129,10 +129,10 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ---
 
-## 4. Automation Tests & Fab Packaging
+## 4. Automation Tests and Fab Packaging
 
 - **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 21 tests):**
-  Includes 21 built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` covering damped spring convergence, preset `.uasset` parity, accessibility scaling, runtime override persistence, PlayerController respawn and lifecycle isolation, First-Person and Third-Person framing/collision, recoil, reload, jump/landing, Sniper Scope optics, Studio volume targeting, HDR output auto-bypass, and pause/cutscene bypass. Run headless via:
+  Includes 21 built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` covering damped spring convergence, preset `.uasset` parity, accessibility scaling, runtime override persistence, PlayerController respawn and lifecycle isolation, first-person and third-person framing and collision, recoil, reload, jump/landing, sniper scope optics, editor preview volume targeting, HDR output auto-bypass, and pause/cutscene bypass. Run headless via:
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
   -unattended -nop4 -nosplash -NullRHI `
@@ -151,11 +151,11 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ---
 
-## 5. License & Support
+## 5. License and Support
 
 - **Documentation:** [https://fractumsoftware.github.io/adaptive-camera-docs/](https://fractumsoftware.github.io/adaptive-camera-docs/)
 - **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
 - **Email Support:** `fractumsoftware@gmail.com`
 - **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
 - **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR).
-- **Origin & Licensing:** All C++ source code, HLSL shaders, and Data Asset presets included in this plugin are original Fractum Software assets.
+- **Origin and Licensing:** All C++ source code, HLSL shaders, and data asset presets included in this plugin are original Fractum Software assets.
