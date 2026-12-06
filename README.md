@@ -2,7 +2,7 @@
 
 **Publisher:** Fractum Software  
 **Engine Version:** Unreal Engine `5.8`  
-**Supported Platforms:** Windows (`Win64`), Linux (Desktop Non-VR, SM5/SM6 Renderers)  
+**Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR)  
 **Architecture:** Blueprint-ready drop-in components, 24 adaptable `UDataAsset` profiles, standalone C++ Runtime (`PostConfigInit`) and Editor (`PostEngineInit`) modules, physical DOF, and optional post-tonemap RDG HLSL effects
 
 ---
@@ -15,7 +15,7 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugi
 | :--- | :--- | :--- | :--- |
 | **Adaptive Camera: Shooter** (`AdaptiveCamera_Shooter`) | First-person and third-person *(direct 1P/3P Sniper Scope + optional 3P perspective lock)* | `Modern FPS`, `Classic FPS`, `Sniper Optics`, `Tactical TPS`, `Modern TPS`, `Hero Shooter` | [Shooter Documentation](docs/shooter.md) \| [Quick-start PDF](manuals/AdaptiveCamera_Shooter_QuickStart_UE58.pdf) |
 | **Adaptive Camera: Horror** (`AdaptiveCamera_Horror`) | **First-Person Only** *(bodycam / found-footage / survival horror cameras)* | `Found-Footage VHS`, `Bodycam Paranormal`, `Psychological Horror`, `Survival Horror`, `Pursuit Panic`, `Analog Low-Light Camcorder` | [Horror Documentation](docs/horror.md) \| [Quick-start PDF](manuals/AdaptiveCamera_Horror_QuickStart_UE58.pdf) |
-| **Adaptive Camera: Action - Adventure** (`AdaptiveCamera_Action`) | Third-Person *(cooperates with `USpringArmComponent` setups)* | `Precision Duel Lock-On`, `Crowd Hack and Slash`, `Cinematic Execution`, `Aggressive Combo Spectacle`, `Boss Low-Angle Duel`, `Narrative Exploration` | [Action - Adventure Documentation](docs/action-adventure.md) \| [Quick-start PDF](manuals/AdaptiveCamera_ActionAdventure_QuickStart_UE58.pdf) |
+| **Adaptive Camera: Action - Adventure** (`AdaptiveCamera_Action`) | Third-Person *(cooperates with `USpringArmComponent`, collision feelers, dithering, spline rails)* | `Precision Duel Lock-On`, `Crowd Hack and Slash`, `Cinematic Execution`, `Aggressive Combo Spectacle`, `Boss Low-Angle Duel`, `Narrative Exploration` | [Action - Adventure Documentation](docs/action-adventure.md) \| [Quick-start PDF](manuals/AdaptiveCamera_ActionAdventure_QuickStart_UE58.pdf) |
 | **Adaptive Camera: Strategy** (`AdaptiveCamera_Strategy`) | Top-down, isometric, and tactical aerial *(Plug-and-Play `AAdaptiveCameraStrategyPawn`, Perspective/Ortho, or overlay mode)* | `Tactical Field Command`, `Miniature Tilt-Shift Diorama`, `Isometric Squad Tactics`, `Urban Construction Macro`, `Grand Map Overview`, `Heavy Siege Battlefield` | [Strategy Documentation](docs/strategy.md) \| [Quick-start PDF](manuals/AdaptiveCamera_Strategy_QuickStart_UE58.pdf) |
 
 - **Bundle:** `Adaptive Camera: Volume 1` groups all four plugins above on Epic Games Fab (`Adaptive Camera: Complete Suite` is reserved for future multi-volume bundles).
@@ -35,10 +35,10 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugi
 
 ## Shared architecture and runtime guarantees
 
-- **Strict Runtime and Editor split and automation suite:** Runtime modules carry zero `UnrealEd`, `Slate`, `ToolMenus`, `LevelEditor`, or `CinematicCamera` dependencies, build cleanly for `Win64` and `Linux` (`Development` and `Shipping`, `-Rocket -StrictIncludes`), and include **91 built-in plugin C++ automation tests** (`21` Shooter + `17` Horror + `27` Action - Adventure + `26` Strategy).
+- **Strict Runtime and Editor split and automation suite:** Runtime modules carry zero `UnrealEd`, `Slate`, `ToolMenus`, `LevelEditor`, or `CinematicCamera` dependencies, build cleanly for `Win64` and `Linux` (`Development` and `Shipping`, `-Rocket -StrictIncludes`), and include **104 built-in plugin C++ automation tests** (`26` Shooter + `18` Horror + `33` Action - Adventure + `27` Strategy).
 - **Pause freeze and Sequencer compatibility:** Every modifier freezes procedural oscillation, breathing/physiological timers, and time-varying post-process timers automatically while `World->IsPaused()` is true, and bypasses modification on `ACineCameraActor` cameras (`bBypassForCineCamera = true`) and external `ACameraActor` cameras (`bBypassForExternalCameraActors = true`) by default.
-- **Incoming FOV and collision avoidance:** Shooter, Horror, and Action support `bUseIncomingBaseFOV` when integrating with existing camera setups. Shooter 3P and Action include `ECC_Camera` collision avoidance (`bPreventCameraObstruction`).
-- **ViewRect-safe RDG post-process (`EPostProcessingPass::Tonemap`):** Every HLSL shader pass targets desktop SDR output (`r.HDR.EnableHDROutput 0`, with automatic Forward MSAA handling) and clamps texture sampling inside `ViewRect` bilinear bounds for screen percentage scaling, up to 4-player local split-screen, PIE, Editor preview, and Movie Render Queue offline renders.
+- **Incoming FOV, predictive collision, and occlusion dithering:** Shooter, Horror, and Action support `bUseIncomingBaseFOV` when integrating with existing camera setups. Shooter 3P and Action include `ECC_Camera` collision smoothing, forward-looking predictive collision feelers, obstruction and close-range owner dithering (`MF_AdaptiveCamera*_Dither` with Custom Primitive Data index `0` for Nanite/ISM), anisotropic Z-lag, movement anticipation, pitch/slope/ceiling framing, and opt-in auto-follow. Action also includes flexible `Actor`/`Socket`/`Component`/`WorldLocation` lock-on targeting (`HardLock`/`SoftLock`, auto-break) and `AAdaptiveCameraActionSplineActor` camera rails (`Timed`, `Tethered`, `Manual`).
+- **ViewRect-safe RDG post-process (`EPostProcessingPass::Tonemap`):** Every HLSL shader pass targets Unreal Engine desktop SDR output (`r.HDR.EnableHDROutput 0`, with automatic Forward MSAA handling) and clamps texture sampling inside `ViewRect` bilinear bounds for screen percentage scaling, up to 4-player local split-screen, PIE, Editor preview, and Movie Render Queue offline renders.
 - **Non-destructive runtime and accessibility overrides (`Adaptive Camera|Runtime`):**
   - `SetMasterIntensityOverride` / `SetRuntimeMasterIntensityScale`
   - `SetMotionIntensityScale` *(setting `0.0` removes involuntary bob, hover, and screen shake while preserving voluntary framing, ADS, lean, pan, zoom, and lock-on controls)*
@@ -61,8 +61,8 @@ Yes. All four plugins use isolated modules, UHT symbol prefixes, `FPrimaryAssetT
 **Does Adaptive Camera require C++ in my project?**  
 No. You can use every plugin directly in Blueprint-only projects via components, `AAdaptiveCameraStrategyPawn`, `UDataAsset` presets, `UAnimNotify` classes, and BlueprintCallable functions, or integrate directly in C++ using the exported `*_API` classes.
 
-**Are macOS, Android, or Console platforms supported?**  
-Currently verified and supported target platforms are **Windows (`Win64`)** and **Linux (Desktop Non-VR, SM5/SM6 Renderers)** on Unreal Engine `5.8`.
+**Which Unreal Engine target platforms are supported? Are macOS, Android, or consoles supported?**  
+Target platforms are **Windows (`Win64`)** and **Linux** Unreal Engine `5.8` builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR). macOS, Android, and console platforms are not supported.
 
 **Does Adaptive Camera: Horror support third-person cameras?**  
 No. `Adaptive Camera: Horror` is strictly **First-Person Only** (bodycam, found-footage, and first-person survival horror cameras).

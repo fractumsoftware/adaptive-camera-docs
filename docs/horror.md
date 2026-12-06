@@ -3,7 +3,8 @@
 **Fab Title:** `Adaptive Camera: Horror - First-Person Camera System for Survival Horror`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 desktop renderers)  
+**Target Engine:** Unreal Engine 5.8  
+**Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output)  
 **Camera Perspective:** **First-Person Only**
 
 Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting DOF, directional jump scare shock springs, accessibility comfort scaling, and post-tonemap HLSL bodycam/VHS shader pass for survival horror, found-footage, and bodycam games in **Unreal Engine 5.8**.
@@ -15,7 +16,7 @@ Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting D
 **Adaptive Camera: Horror** (`Plugins/AdaptiveCamera_Horror/`) is a standalone C++ plugin with no external plugin or game-module dependencies. It can be installed on its own or alongside the other plugins in the **Adaptive Camera** suite (`Adaptive Camera: Shooter`, `Adaptive Camera: Action - Adventure`, `Adaptive Camera: Strategy`) in the same project.
 
 - **Public Symbol Prefix:** `UAdaptiveCameraHorror*`, `FAdaptiveCameraHorror*`, and `EAdaptiveCameraHorror*`; primary asset type `AdaptiveCameraHorrorProfile`.
-- **Perspective Scope (First-Person Only):** Built for first-person character, bodycam, and found-footage camera rigs (third-person orbit and spring-arm cameras are not supported).
+- **Perspective Scope (First-Person Only):** Built for first-person character, bodycam, and found-footage camera setups (third-person orbit and spring-arm cameras are not supported).
 - **Feature Scope:** Tension-driven breathing, cardiac pulse, bodycam footstep stride, crouch camera transitions (`bEnableCrouchCameraMotion`), handheld sway and fear tremor, turn inertia, directional jump scare impulse, **Threat Gaze Lock-On, and Optical Dolly Zoom** (`StartThreatDollyZoom`, `StartThreatDollyZoomAtLocation`, `TriggerDreadDollyZoomPulse`, `StopThreatDollyZoom`, with collision-aware framing, manual look-away break, and `ClaustrophobicCompress` / `AbyssalStretch` modes), stress vignette and low-sanity FOV/Dutch tilt, raycast autofocus with low-light focus hunting, runtime overrides, accessibility scaling, animation notifies, and a post-tonemap HLSL bodycam/VHS shader.
 - **`MasterIntensity` Scaling:** The profile asset (`UAdaptiveCameraHorrorProfileDataAsset::MasterIntensity`, default `0.65`) and every category struct (`MasterIntensity`, default `1.0`, range `[0.0 .. 1.0]`) expose independent intensity scalars, where `0.0` disables output and `1.0` applies full configured values without compounding attenuation.
 - **Module Breakdown (`AdaptiveCamera_Horror.uplugin`):**
@@ -81,7 +82,7 @@ Call the `BlueprintCallable` / `BlueprintPure` functions on **`UAdaptiveCameraHo
 | **`SwitchProfile`** | `(UAdaptiveCameraHorrorProfileDataAsset* NewProfile, float BlendTime = -1.0f)` | Blends between two profiles at runtime (`BlendTime < 0` uses `DefaultProfileBlendTime`). |
 | **`SetMovementVelocity`** | `(const FVector& NewVelocity)` | Optional manual velocity override (`cm/s`) for footstep bob when using custom movement without `UCharacterMovementComponent`. |
 | **`ClearMovementVelocityOverride`** | `()` | Clears manual velocity override and resumes passive `SampleOwnerVelocity()` sampling each tick. |
-| **`SetMovementGrounded`** | `(bool bGrounded)` | Optional manual grounded-state override for footstep bob on custom locomotion rigs. |
+| **`SetMovementGrounded`** | `(bool bGrounded)` | Optional manual grounded-state override for footstep bob on custom locomotion setups. |
 | **`ClearMovementGroundedOverride`** | `()` | Clears manual grounded-state override and resumes automatic grounded detection. |
 | **`GetCameraModifier`** *(pure)* | `() const -> UAdaptiveCameraHorrorCameraModifier*` | Returns the active `UAdaptiveCameraHorrorCameraModifier` managed by the component (or `nullptr`). |
 | **`GetFearLevel`** / **`GetEffectiveFearLevel`** *(pure)* | `() const -> float` | Returns base fear `[0..1]` or effective fear `[0..1]` including transient spikes and dolly boost. |
@@ -114,7 +115,7 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 | **`SetBypassForExternalCameraActors`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForExternalCameraActors`, default `true`) when the active ViewTarget is an external `ACameraActor` (fixed security or cutscene camera). |
 | **`GetBypassForExternalCameraActors`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for external `ACameraActor` ViewTargets is enabled. |
 
-- **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing motion, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5/SM6, non-VR). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
+- **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing motion, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets Unreal Engine desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5 and SM6 renderers, non-VR). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
 
 **BlueprintAssignable Component Delegates (`UAdaptiveCameraHorrorComponent`):**
 - `OnHeartbeatPulse(float HeartRateBPM)` - Broadcast on each cardiac systole cycle synced to the active horror pulse rate.
@@ -165,7 +166,7 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 ## 4. Verification, Building, and Packaging
 
 ### Automation Tests
-Includes **17** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 16 runtime tests and 1 Editor Studio test) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
+Includes **18** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 16 runtime tests and 2 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
 
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
@@ -193,5 +194,5 @@ Includes **17** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` 
 - **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
 - **Email Support:** `fractumsoftware@gmail.com`
 - **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
-- **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR, First-Person Only).
+- **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output, First-Person Only).
 - **Origin and Licensing:** All C++ source code, HLSL shaders, and data asset presets included in this plugin are original Fractum Software assets.

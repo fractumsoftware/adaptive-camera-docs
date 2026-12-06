@@ -3,7 +3,8 @@
 **Fab Title:** `Adaptive Camera: Strategy - Complete Camera System for Strategy Games`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8 (`Win64`, `Linux` - SM5/SM6 desktop renderers)
+**Target Engine:** Unreal Engine 5.8  
+**Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output, with automatic 2D marker fallback under Forward MSAA)
 
 Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCameraStrategyPawn` supporting perspective and orthographic projections, 3D ground-pivot spherical orbit and tilt, 1:1 ground-grab map panning, exponential diagonal zoom-to-cursor, world XY map bounds, zoom-to-pitch curve, non-invasive overlay mode, altitude-coupled tilt-shift DOF, runtime overrides, accessibility scaling, 6-mode Blueprint-customizable 3D world-space `SceneDepth` tactical scan and gameplay markers with up to 4 concurrent world markers (`TacticalScan`, `UnitSelection`, `AttackOrder`, `DefenseOrder`, `MoveOrder`, `ConstructOrder`), directional perimeter map alerts, distance- and altitude-attenuated explosion shocks, low-altitude battlefield proximity rumble, and a single post-tonemap HLSL shader pass for **real-time strategy, city-building, 4X, and isometric games** in **Unreal Engine 5.8**.
 
@@ -81,7 +82,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 - **Runtime Overrides and State Getters (`Category = "Adaptive Camera|Runtime"` / `"Adaptive Camera|Strategy"`):** Matching setters/getters on both Component and CameraModifier (`SetMasterIntensityOverride`, `SetRuntimeMasterIntensityScale`, `SetAccessibilityOverrides`, `SetMotionIntensityScale`, `SetCameraRollScale`, `SetChromaticAberrationScale`, `SetReduceFlashIntensity`, `SetBypassForCineCamera`, `SetBypassForExternalCameraActors`, `SetOrthographicProjectionOverride`, `ClearOrthographicProjectionOverride`, `IsOrthographicProjectionActive`, `GetCurrentOrthoWidthCm`, `SetMapBoundsOverride`, `ClearMapBoundsOverride`, `HasMapBoundsOverride`, `SetZoomAltitudeRangeOverride`, `ClearZoomAltitudeRangeOverride`, `HasZoomAltitudeRangeOverride`, `GetActiveWorldMarkerCount`, `SetGroundReferenceElevation`, `SetActiveWorldMarkerMode`, `CycleActiveWorldMarkerMode`, `SetScanModeEnabled`, `ClearScanModeOverrides`, `SetTacticalShaderSystemEnabled`, `ClearTacticalShaderSystemOverride`, `GetActiveSettings`, `GetCurrentZoomAlpha`, `GetTargetZoomAlpha`, `GetLastGroundAimPoint`).
 - **Animation Notify (`UAdaptiveCameraStrategyAnimNotify`):** Supports `TacticalScanPulse`, `UnitSelectionMarker`, `AttackOrderMarker`, `DefenseOrderMarker`, `MoveOrderMarker`, `ConstructOrderMarker`, `MapAlert`, and `ArtilleryShock` (labeled `Explosion Shock` in Editor UI).
 - **Shipping, Orthographic, and Asset Manager Notes:**
-  - `AdaptiveCameraStrategyFX.usf` targets desktop SDR post-tonemap output (`r.HDR.EnableHDROutput 0`, SM5/SM6, non-VR), with automatic camera-projected 2D fallback when Forward Shading MSAA (`NumSamples > 1`) is active, translucent horizontal plane projection for non-depth-writing surfaces, and anti-washout compositing on bright snow/sand (`SceneColorRGB > 0.90`).
+  - `AdaptiveCameraStrategyFX.usf` targets Unreal Engine desktop SDR post-tonemap output (`r.HDR.EnableHDROutput 0`, SM5 and SM6 renderers, non-VR), with automatic camera-projected 2D fallback when Forward Shading MSAA (`NumSamples > 1`) is active, translucent horizontal plane projection for non-depth-writing surfaces, and anti-washout compositing on bright snow/sand (`SceneColorRGB > 0.90`).
   - In **orthographic** mode (`bEnableOrthographicProjection = true`), physical `DepthOfFieldFstop` is automatically disabled and only explicit `bEnableTiltShiftEdgeBlur` screen-space edge blur applies (`CameraToViewTarget` uses the resolved ground aim target).
   - `FAdaptiveCameraStrategyModule` registers `AdaptiveCameraStrategyProfile` with `UAssetManager` at initialization (`/AdaptiveCamera_Strategy/Presets`, `Rules=(CookRule=AlwaysCook)`, `bHasBlueprintClasses=False`). To explicitly mirror this in `Config/DefaultGame.ini` under `[/Script/Engine.AssetManagerSettings]`:
     `+PrimaryAssetTypesToScan=(PrimaryAssetType="AdaptiveCameraStrategyProfile",AssetBaseClass="/Script/AdaptiveCameraStrategy.AdaptiveCameraStrategyProfileDataAsset",bHasBlueprintClasses=False,bIsEditorOnly=False,Directories=((Path="/AdaptiveCamera_Strategy/Presets")),Rules=(Priority=-1,ChunkId=-1,bApplyRecursively=True,CookRule=AlwaysCook))`
@@ -110,7 +111,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Automation Tests and Packaging
 
-Includes **26** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`) under `WITH_DEV_AUTOMATION_TESTS` covering spring convergence, preset blending, accessibility scaling, orbital input, zoom-to-cursor, cliff and floorless terrain elevation, low-priority pawn input gating, floor clearance, orthographic mode, 3D `SceneDepth` and translucent surface markers, snow/bright-surface compositing, off-screen map alerts, explosion shock attenuation, additive `SceneFringeIntensity`, `AssetManager` cook rules, combat proximity rumble, `UnPossess` cleanup, Blueprint runtime overrides, and pause/cutscene bypass:
+Includes **27** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`: 26 runtime tests and 1 Editor Studio test) under `WITH_DEV_AUTOMATION_TESTS` covering spring convergence, preset blending, accessibility scaling, orbital input, zoom-to-cursor, cliff and floorless terrain elevation, low-priority pawn input gating, floor clearance, orthographic mode, 3D `SceneDepth` and translucent surface markers, snow/bright-surface compositing, off-screen map alerts, explosion shock attenuation, additive `SceneFringeIntensity`, `AssetManager` cook rules, combat proximity rumble, `UnPossess` cleanup, Blueprint runtime overrides, and pause/cutscene bypass:
 
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
@@ -137,5 +138,5 @@ Includes **26** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`) unde
 - **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
 - **Email Support:** `fractumsoftware@gmail.com`
 - **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
-- **Target Scope:** Desktop `Win64` and `Linux` (SM5/SM6 renderers, non-VR).
+- **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output, with automatic 2D marker fallback under Forward MSAA).
 - **Origin and Licensing:** All C++ source code, HLSL shaders, and data asset presets included in this plugin are original Fractum Software assets.
