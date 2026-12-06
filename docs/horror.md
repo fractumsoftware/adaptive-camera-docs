@@ -37,7 +37,7 @@ Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting D
 
 ## 2. Installation and Integration
 
-> **Perspective Compatibility (First-Person Only):** `Adaptive Camera: Horror` supports **First-Person Only** camera setups (first-person character, bodycam, and found-footage rigs). Third-person spring-arm or orbit cameras are not supported by this plugin.
+> **Perspective Compatibility (First-Person Only):** `Adaptive Camera: Horror` supports **First-Person Only** camera setups (first-person character, bodycam, and found-footage cameras). Third-person spring-arm or orbit cameras are not supported by this plugin.
 
 ### Step 1 - Enable the Plugin and Add `UAdaptiveCameraHorrorComponent`
 1. Copy `AdaptiveCamera_Horror/` into `<PathToProject>/Plugins/` and enable it under **Edit -> Plugins -> Camera -> Adaptive Camera: Horror** or in `<PathToProject>.uproject`:
