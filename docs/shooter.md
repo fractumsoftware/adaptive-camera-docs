@@ -53,12 +53,12 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
 
 ### Step 2 - Select, Customize, or Save a `UAdaptiveCameraShooterProfileDataAsset`
 1. **Included Adaptable Starter Profiles (`Content/Presets/` - 6 data assets):**
-   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_TacticalMilSim` (`Modern FPS` - `FirstPerson` locked, `90 / 62 deg` FOV)
-   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_ClassicFPS` (`Classic FPS` - `FirstPerson` locked, `102 / 86 deg` FOV, zero DOF)
+   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_TacticalMilSim` (`Modern FPS` - `FirstPerson` locked, `98 / 70 deg` FOV)
+   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_ClassicFPS` (`Classic FPS` - `FirstPerson` locked, `104 / 84 deg` FOV, zero roll/yaw drift, zero DOF/suppression/distortion)
    - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_SniperADS` (`Sniper Optics` - `FirstPerson` default with 3P-compatible scope entry and scoped 3P lock, `88 / 16 deg` FOV, reactive Sniper Scope)
-   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_TacticalTPS` (`Tactical TPS` - `ThirdPerson`, `-12 cm` pullback, `76 / 54 deg` FOV, crosshair-aligned shoulder convergence enabled)
-   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_ModernActionTPS` (`Modern TPS` - `ThirdPerson`, `+28 cm` pullback, `84 / 62 deg` FOV)
-   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_HeroShooter` (`Hero Shooter` - `ThirdPerson`, `+125 cm` pullback, `98 / 78 deg` FOV)
+   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_TacticalTPS` (`Tactical TPS` - `ThirdPerson`, `-20 cm` pullback, `72 / 50 deg` FOV, crosshair-aligned shoulder convergence enabled)
+   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_ModernActionTPS` (`Modern TPS` - `ThirdPerson`, `-16 cm` pullback, `+64 cm` right / `+31 cm` up framing, `93 / 64 deg` FOV)
+   - `/AdaptiveCamera_Shooter/Presets/DA_Shooter_HeroShooter` (`Hero Shooter` - `ThirdPerson`, `+108 cm` pullback, `96 / 74 deg` FOV, DOF disabled)
    All built-in profiles serve as adaptable starting baselines that you can duplicate, customize, or save as new `UDataAsset` profiles for each weapon or stance.
 2. **Adaptive Camera: Shooter Panel:** Open from **Tools -> Adaptive Camera: Shooter** or the Level Editor Play toolbar (`AdaptiveCameraShooterStudioTab`):
    - Switch presets from the top header bar (`3x2` **Apply Base Preset** selector, **Profile Info**, **Save as DataAsset...**, **Master Intensity**, and **Bypass**) and edit artistic camera parameters across the **4 feature rack tabs** (**Movement**, **Combat and ADS**, **Post-Process**, **Accessibility**), including perspective-aware 3P cards (**3P pivot lag**, **3P movement anticipation**, and **3P pitch framing**) and **Reactive sniper scope** inside **Combat and ADS** (while 3P camera collision, vertical stair/fall smoothing, and close-range character fade operate automatically under the hood).
@@ -119,21 +119,21 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 | Parameter | `Modern FPS` (1P) | `Classic FPS` (1P) | `Sniper Optics` (1P/3P) | `Tactical TPS` (3P) | `Modern TPS` (3P) | `Hero Shooter` (3P) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `PerspectiveMode` / `bLock3P` | `FirstPerson` / `true` | `FirstPerson` / `true` | `FirstPerson` / `false` (`Scoped`) | `ThirdPerson` / `false` | `ThirdPerson` / `false` | `ThirdPerson` / `false` |
-| `ThirdPersonCameraPullbackCm` (cm) | `0.0` | `0.0` | `0.0` | `-12.0` | `+28.0` | `+125.0` |
+| `ThirdPersonCameraPullbackCm` (cm) | `0.0` | `0.0` | `0.0` | `-20.0` | `-16.0` | `+108.0` |
 | `bEnableThirdPersonShoulderConvergence` | `false` | `false` | `false` | `true` | `false` | `false` |
-| `BaseFOV` / `ADSFOV` (deg) | `90.0` / `62.0` | `102.0` / `86.0` | `88.0` / `16.0` | `76.0` / `54.0` | `84.0` / `62.0` | `98.0` / `78.0` |
-| `SprintFOVOffset` (deg) | `2.6` | `3.2` | `2.2` | `2.4` | `3.0` | `3.6` |
-| `MaxStrafeRollDegrees` (deg) | `2.60` | `2.40` | `2.10` | `1.65` | `1.85` | `2.20` |
-| `LeanHorizontalOffset` (cm) / `LeanInterpSpeed` | `34.0` / `4.4` | `24.0` / `8.5` | `32.0` / `4.0` | `36.0` / `4.8` | `34.0` / `5.8` | `30.0` / `7.5` |
-| `3P Shoulder Right` / `3P ADS Right` (cm) | `54.0` / `62.0` | `50.0` / `54.0` | `54.0` / `62.0` | `56.0` / `64.0` | `52.0` / `60.0` | `42.0` / `50.0` |
-| `LandingImpactMaxDropCm` (cm) | `64.0` | `22.0` | `68.0` | `52.0` | `52.0` | `42.0` |
-| `RecoilVerticalKick` (deg) / `3P Hip Scale` | `1.32` / `0.28` | `0.70` / `0.22` | `2.60` / `0.30` | `1.15` / `0.26` | `1.05` / `0.24` | `0.92` / `0.24` |
-| `bEnableDynamicDOF` / `ApertureFStop` (Hip/ADS) | `true` / `6.3 / 2.6` | `false` / `16.0 / 8.0` | `true` / `7.1 / 1.8` | `true` / `6.3 / 2.8` | `true` / `5.6 / 3.2` | `true` / `14.0 / 8.0` |
+| `BaseFOV` / `ADSFOV` (deg) | `98.0` / `70.0` | `104.0` / `84.0` | `88.0` / `16.0` | `72.0` / `50.0` | `93.0` / `64.0` | `96.0` / `74.0` |
+| `SprintFOVOffset` (deg) | `4.6` | `0.0` (off) | `2.2` | `2.1` | `4.4` | `4.8` |
+| `MaxStrafeRollDegrees` (deg) | `2.35` | `0.00` (off) | `2.10` | `1.45` | `2.25` | `2.45` |
+| `LeanHorizontalOffset` (cm) / `LeanInterpSpeed` | `32.0` / `5.4` | `off` | `32.0` / `4.0` | `38.0` / `3.8` | `34.0` / `6.2` | `off` |
+| `3P Shoulder Right` / `3P Up` (cm) | `54.0` / `16.0` | `50.0` / `15.0` | `54.0` / `16.0` | `56.0` / `13.0` | `64.0` / `31.0` | `34.0` / `38.0` |
+| `LandingImpactDropDistance` / `MaxDropCm` | `14.5` / `64.0` | `2.8` / `22.0` | `13.0` / `68.0` | `11.4` / `52.0` | `12.6` / `52.0` | `10.6` / `42.0` |
+| `RecoilVerticalKick` (deg) / `3P Hip Scale` | `1.52` / `0.28` | `0.78` / `0.22` | `2.60` / `0.30` | `1.18` / `0.30` | `1.32` / `0.38` | `1.08` / `0.32` |
+| `bEnableDynamicDOF` / `ApertureFStop` (Hip/ADS) | `true` / `7.1 / 2.8` | `false` / `16.0 / 8.0` | `true` / `7.1 / 1.8` | `true` / `5.6 / 2.4` | `true` / `6.3 / 3.4` | `false` / `14.0 / 8.0` |
 | `MaxFocusTraceDistance` (cm) | `15000.0` | `20000.0` | `85000.0` | `15000.0` | `15000.0` | `25000.0` |
-| `ADSNearBlurSizePercent` (%) | `14.0` | `0.0` (off) | `0.0` (off) | `13.5` | `13.5` | `0.0` (off) |
+| `ADSNearBlurSizePercent` (%) | `14.5` | `0.0` (off) | `0.0` (off) | `0.0` (off) | `0.0` (off) | `0.0` (off) |
 | `bEnableSniperScope` / `Parallax` | `false` / `-` | `false` / `-` | `true` / `1.28` | `false` / `-` | `false` / `-` | `false` / `-` |
-| `SuppressionDesaturation` / `EdgeBlur` | `0.78` / `0.85` | `0.54` / `0.58` | `0.80` / `0.86` | `0.74` / `0.80` | `0.70` / `0.76` | `0.60` / `0.65` |
-| `FlashbangMaxDuration` (s) / `StuckFrame` | `4.4` / `0.88` | `3.2` / `0.72` | `4.5` / `0.88` | `4.0` / `0.82` | `3.8` / `0.82` | `3.5` / `0.78` |
+| `SuppressionDesaturation` / `EdgeBlur` | `0.74` / `0.82` | `off` | `0.80` / `0.86` | `0.74` / `0.80` | `0.66` / `0.72` | `0.44` / `0.48` |
+| `FlashbangMaxDuration` (s) / `StuckFrame` | `3.8` / `0.86` | `3.1` / `0.54` | `4.5` / `0.88` | `4.0` / `0.80` | `3.7` / `0.80` | `3.4` / `0.76` |
 
 ---
 
