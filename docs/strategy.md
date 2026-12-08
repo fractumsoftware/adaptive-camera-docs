@@ -68,7 +68,7 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 | **`SetPanVelocityInput`** / **`AddOrbitalYawInput`** | `(const FVector& WorldPanVelocity)` / `(float DeltaYawDegrees)` | Drives damped horizontal pan inertia/momentum tilt and smoothed 360-degree yaw orbit around the 3D ground pivot. |
 | **`AddOrbitalPitchInput`** / **`SetOrbitalPitchTarget`** / **`ResetOrbitalPitch`** | `(float DeltaPitchDegrees)` / `(float TargetAbsolutePitchDegrees)` / `(bool bImmediate = false)` | Drives smoothed floor-to-horizon spherical pitch tilt (`[-88, +10] deg`) around the 3D ground pivot while keeping zoom-to-cursor 1:1 aligned. |
 | **`FocusMapLocation`** | `(const FVector& TargetWorldLocation)` | Glides camera ground pivot focus to a 3D world map coordinate (`FocusSnapInterpSpeed`). |
-| **`TraceWorldUnderCursor`** | `(FVector& OutWorldLocation, FVector& OutSurfaceNormal, AActor*& OutHitActor, ECollisionChannel TraceChannel = ECC_Visibility) const -> bool` | Traces geometry along `TraceChannel` beneath the cursor and returns `false` on sky/void misses without fallback plane projection. |
+| **`TraceWorldUnderCursor`** | `(FVector& OutWorldLocation, FVector& OutSurfaceNormal, AActor*& OutHitActor, ECollisionChannel TraceChannel = ECC_Visibility) const -> bool` | Traces geometry beneath the cursor (using `PanZoomSettings.CursorTraceChannel` when `TraceChannel` is `ECC_Visibility`) and returns `false` on sky/void misses without fallback plane projection. |
 | **`TriggerWorldMarkerAtCursor`** / **`TriggerWorldMarker`** | `(const FAdaptiveCameraStrategyWorldMarkerConfig& MarkerConfig, ...)` | Traces with `PanZoomSettings.CursorTraceChannel`, renders any of the 6 customizable 3D `SceneDepth` markers (including translucent/water surfaces), and broadcasts `OnWorldMarkerTriggered` only on valid surface hits. Aliases `TriggerCustomWorldMarker` / `TriggerCustomWorldMarkerAtCursor` share identical behavior across Component and CameraModifier. |
 | **`CycleActiveWorldMarkerMode`** / **`SetActiveWorldMarkerMode`** | `(bool bForward = true)` / `(EAdaptiveCameraStrategyScanMode NewMode)` | Cycles or selects the active default 3D world marker mode at runtime without mutating data assets. |
 | **`TriggerTacticalScanAtCursor`** / **`TriggerTacticalScanPulse`** | `(float Intensity = 1.0, float DurationOverride = -1.0)` | Launches an expanding 3D world-space `TacticalScan` wave, reticle, and coordinate grid. |
@@ -99,7 +99,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 | `NearZoomPitchDegrees` / `FarZoomPitchDegrees` | `-34` / `-68` | `-32` / `-64` | `-38` / `-64` | `-30` / `-70` | `-42` / `-82` | `-30` / `-68` |
 | `NearZoomFOV` / `FarZoomFOV` (deg) | `60` / `56` | `56` / `52` | `58` / `54` | `58` / `56` | `58` / `54` | `60` / `55` |
 | `PanDampingSpeed` / `MomentumTilt` (deg) | `9.5` / `1.4` | `8.0` / `1.1` | `11.5` / `1.8` | `9.5` / `0.9` | `8.5` / `0.85` | `9.5` / `1.9` |
-| `bEnableAerialHover` (`Amplitude` cm) | `false` (`0.0`) | `true` (`2.5`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) | `false` (`0.0`) |
+| `bEnableAerialHover` (`Amplitude` cm) | `false` (`8.0`) | `true` (`2.5`) | `false` (`8.0`) | `false` (`8.0`) | `false` (`8.0`) | `false` (`8.0`) |
 | `bEnableTiltShiftDOF` (`Near / Far f-stop`) | `true` (`5.6 / 4.0`) | `true` (`2.8 / 2.0`) | `true` (`6.3 / 4.8`) | `true` (`11.0 / 8.0`) | `false` (`16.0`) | `true` (`4.0 / 5.6`) |
 | `bEnableTiltShiftEdgeBlur` (`Strength`) | `true` (`0.28`) | `true` (`0.42`) | `true` (`0.20`) | `false` (`0.0`) | `false` (`0.0`) | `true` (`0.22`) |
 | `DefaultScanMode` | `AttackOrder` | `TacticalScan` | `MoveOrder` | `ConstructOrder` | `TacticalScan` | `AttackOrder` |
@@ -111,7 +111,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Automation Tests and Packaging
 
-Includes **27** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`: 26 runtime tests and 1 Editor Studio test) under `WITH_DEV_AUTOMATION_TESTS` covering spring convergence, preset blending, accessibility scaling, orbital input, zoom-to-cursor, cliff and floorless terrain elevation, low-priority pawn input gating, floor clearance, orthographic mode, 3D `SceneDepth` and translucent surface markers, snow/bright-surface compositing, off-screen map alerts, explosion shock attenuation, additive `SceneFringeIntensity`, `AssetManager` cook rules, combat proximity rumble, `UnPossess` cleanup, Blueprint runtime overrides, and pause/cutscene bypass:
+Includes **30** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`: 28 runtime tests and 2 Editor Studio tests) under `WITH_DEV_AUTOMATION_TESTS` covering spring convergence, preset blending, accessibility scaling, orbital input, zoom-to-cursor, cliff and floorless terrain elevation, low-priority pawn input gating, floor clearance, orthographic mode, 3D `SceneDepth` and translucent surface markers, snow/bright-surface compositing, off-screen map alerts, explosion shock attenuation, additive `SceneFringeIntensity`, `AssetManager` cook rules, combat proximity rumble, `UnPossess` cleanup, Blueprint runtime overrides, and pause/cutscene bypass:
 
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `

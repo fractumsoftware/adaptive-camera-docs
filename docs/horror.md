@@ -72,7 +72,7 @@ Call the `BlueprintCallable` / `BlueprintPure` functions on **`UAdaptiveCameraHo
 | :--- | :--- | :--- |
 | **`SetFearLevel`** | `(float NewFear01)` | Normalized fear level (`0.0 = calm`, `1.0 = panic`). Accelerates heart BPM, breathing, handheld drift, focus hunting, stress vignette, and `PanicApertureFStop`. |
 | **`SetSanityLevel`** | `(float NewSanity01)` | Normalized sanity level (`1.0 = lucid`, `0.0 = fractured`). Drives `SanityFOVDistortion`, oscillating Dutch tilt, low-sanity desaturation, and stress vignette. |
-| **`SetAmbientLightFactor`** | `(float LightLevel01)` | Normalized ambient illumination (`1.0 = well lit`, `0.0 = pitch dark`). Amplifies `LowLightHuntingMultiplier` and VHS temporal noise in dark areas. |
+| **`SetAmbientLightFactor`** / **`ClearAmbientLightFactorOverride`** | `(float LightLevel01)` / `()` | Manual override for normalized ambient illumination (`1.0 = well lit`, `0.0 = pitch dark`) or clearing the override to resume automatic world-light estimation for `LowLightHuntingMultiplier` and VHS temporal noise. |
 | **`TriggerTensionSpike`** | `(float Intensity = 1.0f)` | Transient tension spike accelerating breathing and pulse, tightening stress vignette, and increasing low-light focus hunting. |
 | **`TriggerJumpScare`** | `(const FVector& ThreatOrigin, float Intensity = 1.0f)` | Directional camera shock impulse toward/away from `ThreatOrigin` with damped 2nd-order spring recovery, transient fear spike, and optional VHS burst. |
 | **`StartThreatDollyZoom`** / **`StartThreatDollyZoomAtLocation`** | `(AActor* ThreatActor, float Intensity = 1.0f, float BlendInTime = -1.0f)` / `(const FVector& ThreatLocation, float Intensity = 1.0f, float BlendInTime = -1.0f)` | Engages threat gaze lock-on and optical dolly zoom (`ClaustrophobicCompress` or `AbyssalStretch`; `BlendInTime < 0` uses the profile default) with collision-aware framing and look-away auto-break (`ThreatGazeAutoBreakAngleDegrees`). |
@@ -166,7 +166,7 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 ## 4. Verification, Building, and Packaging
 
 ### Automation Tests
-Includes **18** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 16 runtime tests and 2 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
+Includes **21** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 18 runtime tests and 3 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
 
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
