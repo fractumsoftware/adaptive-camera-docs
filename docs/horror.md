@@ -13,7 +13,7 @@ Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting D
 
 ## 1. Architecture and Modules
 
-**Adaptive Camera: Horror** (`Plugins/AdaptiveCamera_Horror/`) is a standalone C++ plugin with no external plugin or game-module dependencies. It can be installed on its own or alongside the other plugins in the **Adaptive Camera** suite (`Adaptive Camera: Shooter`, `Adaptive Camera: Action - Adventure`, `Adaptive Camera: Strategy`) in the same project.
+**Adaptive Camera: Horror** (`Plugins/AdaptiveCamera_Horror/`) is a standalone C++ plugin with no external plugin or game-module dependencies. It can be installed on its own or alongside the other plugins in the **Adaptive Camera** suite (`Adaptive Camera: Shooter`, `Adaptive Camera: Action-Adventure`, `Adaptive Camera: Strategy`) in the same project.
 
 - **Public Symbol Prefix:** `UAdaptiveCameraHorror*`, `FAdaptiveCameraHorror*`, and `EAdaptiveCameraHorror*`; primary asset type `AdaptiveCameraHorrorProfile`.
 - **Perspective Scope (First-Person Only):** Built for first-person character, bodycam, and found-footage camera setups (third-person orbit and spring-arm cameras are not supported).
@@ -74,7 +74,7 @@ Call the `BlueprintCallable` / `BlueprintPure` functions on **`UAdaptiveCameraHo
 | **`SetSanityLevel`** | `(float NewSanity01)` | Normalized sanity level (`1.0 = lucid`, `0.0 = fractured`). Drives `SanityFOVDistortion`, oscillating Dutch tilt, low-sanity desaturation, and stress vignette. |
 | **`SetAmbientLightFactor`** / **`ClearAmbientLightFactorOverride`** | `(float LightLevel01)` / `()` | Manual override for normalized ambient illumination (`1.0 = well lit`, `0.0 = pitch dark`) or clearing the override to resume automatic world-light estimation for `LowLightHuntingMultiplier` and VHS temporal noise. |
 | **`TriggerTensionSpike`** | `(float Intensity = 1.0f)` | Transient tension spike accelerating breathing and pulse, tightening stress vignette, and increasing low-light focus hunting. |
-| **`TriggerJumpScare`** | `(const FVector& ThreatOrigin, float Intensity = 1.0f)` | Directional camera shock impulse toward/away from `ThreatOrigin` with damped 2nd-order spring recovery, transient fear spike, and optional VHS burst. |
+| **`TriggerJumpScare`** | `(const FVector& ThreatOrigin, float Intensity = 1.0f)` | Directional camera whip toward `ThreatOrigin`, FOV tunnel compression, shallow DOF focus pull, post-scare tremor, transient fear spike, and optional VHS burst. |
 | **`StartThreatDollyZoom`** / **`StartThreatDollyZoomAtLocation`** | `(AActor* ThreatActor, float Intensity = 1.0f, float BlendInTime = -1.0f)` / `(const FVector& ThreatLocation, float Intensity = 1.0f, float BlendInTime = -1.0f)` | Engages threat gaze lock-on and optical dolly zoom (`ClaustrophobicCompress` or `AbyssalStretch`; `BlendInTime < 0` uses the profile default) with collision-aware framing and look-away auto-break (`ThreatGazeAutoBreakAngleDegrees`). |
 | **`TriggerDreadDollyZoomPulse`** / **`StopThreatDollyZoom`** | `(AActor* ThreatActor, float Duration = 2.0f, float Intensity = 1.0f)` / `(float BlendOutTime = -1.0f)` | Fires a timed dolly-zoom pulse toward a threat actor or releases an active threat dolly zoom lock (`BlendOutTime < 0` uses the profile default; `IsThreatDollyZoomActive`, `GetThreatDollyZoomAlpha`, `GetThreatDollyZoomTarget`). |
 | **`SetCrouchState`** / **`ClearCrouchStateOverride`** / **`IsCrouchedState`** | `(bool bNewCrouched)` / `()` / `() const -> bool` | Optional crouch override (also auto-detected on `ACharacter`) driving crouch and stand-up camera transitions. |
@@ -115,7 +115,7 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 | **`SetBypassForExternalCameraActors`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForExternalCameraActors`, default `true`) when the active ViewTarget is an external `ACameraActor` (fixed security or cutscene camera). |
 | **`GetBypassForExternalCameraActors`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for external `ACameraActor` ViewTargets is enabled. |
 
-- **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing motion, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets Unreal Engine desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5 and SM6 renderers, non-VR). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
+- **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing motion, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets Unreal Engine desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5 and SM6 renderers, non-VR) and automatically bypasses HDR output views (`FAdaptiveCameraHorrorViewExtension::IsHDROutputActiveForView`). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
 
 **BlueprintAssignable Component Delegates (`UAdaptiveCameraHorrorComponent`):**
 - `OnHeartbeatPulse(float HeartRateBPM)` - Broadcast on each cardiac systole cycle synced to the active horror pulse rate.
@@ -135,22 +135,25 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 
 | Parameter | `Found-Footage VHS` | `Bodycam Paranormal` | `Psychological Horror` | `Survival Horror` | `Pursuit Panic` | `Analog Low-Light Camcorder` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `BaseFOV` (deg) | `80.0` | `105.0` | `78.0` | `82.0` | `92.0` | `84.0` |
-| `BaseHeartRateBPM` / `PanicBPM` | `74` / `142` | `78` / `152` | `62` / `120` | `68` / `128` | `94` / `168` | `70` / `136` |
-| `HandheldPitch` / `Roll` (deg) | `0.34` / `0.44` | `0.24` / `0.48` | `0.16` / `0.22` | `0.16` / `0.22` | `0.36` / `0.52` | `0.24` / `0.30` |
-| `FearTremorAmplitude` / `Freq` (Hz) | `0.22` / `7.8` | `0.26` / `8.6` | `0.12` / `5.6` | `0.14` / `6.4` | `0.32` / `10.5` | `0.18` / `7.0` |
-| `StrideVertical` (cm) / `TurnInertiaMaxLag` (deg) | `0.78` / `1.3` | `1.05` / `1.5` | `0.48` / `0.9` | `0.62` / `2.2` | `1.15` / `1.9` | `0.68` / `1.25` |
-| `CrouchDown` / `StandUp` Speed (1/s) | `5.8` / `3.4` | `6.2` / `3.8` | `4.8` / `2.8` | `4.5` / `2.5` | `7.8` / `4.8` | `5.4` / `3.2` |
-| `LowSanityDutchTiltDegrees` / `Desat` | `2.0` / `0.26` | `1.4` / `0.26` | `4.2` / `0.42` | `1.3` / `0.24` | `2.6` / `0.32` | `1.8` / `0.30` |
+| `BaseFOV` (deg) | `74.0` | `105.0` | `67.0` | `79.0` | `97.0` | `88.0` |
+| `BaseHeartRateBPM` / `PanicBPM` | `76` / `148` | `80` / `154` | `52` / `114` | `62` / `124` | `102` / `174` | `68` / `136` |
+| `BreathingRatePerMinute` (1/min) | `17.5` | `OFF` | `7.5` | `12.0` | `27.5` | `15.0` |
+| `Handheld` / `Breathing` / `Footstep` (%) | `91%` / `82%` / `84%` | `62%` / `OFF` / `95%` | `66%` / `88%` / `OFF` | `52%` / `58%` / `72%` | `93%` / `96%` / `98%` | `48%` / `68%` / `56%` |
+| `HandheldPitch` / `Roll` (deg) | `0.54` / `0.68` | `0.18` / `0.52` | `0.22` / `0.26` | `0.12` / `0.04` | `0.44` / `0.64` | `0.18` / `0.22` |
+| `FearTremorAmplitude` / `Freq` (Hz) | `0.24` / `8.2` | `0.30` / `9.6` | `0.11` / `5.2` | `0.14` / `6.2` | `0.34` / `11.4` | `0.18` / `7.2` |
+| `StrideVertical` (cm) / `TurnInertiaMaxLag` (deg) | `0.92` / `2.25` | `1.32` / `1.90` | `OFF` / `1.95` | `0.46` / `1.15` | `1.56` / `2.15` | `0.48` / `OFF` |
+| `CrouchDown` / `StandUp` Speed (1/s) | `5.8` / `3.4` | `7.4` / `4.6` | `3.1` / `1.8` | `3.8` / `2.2` | `12.5` / `8.4` | `6.4` / `4.0` |
+| `LowSanityDutchTiltDegrees` / `Desat` | `2.1` / `0.25` | `0.9` / `0.22` | `4.5` / `0.42` | `0.0` / `0.16` | `2.6` / `0.30` | `1.4` / `0.28` |
 | `ThreatDollyZoomDirection` | `Compress` | `Compress` | `AbyssalStretch` | `Compress` | `Compress` | `Compress` |
-| `ThreatGazeLockStrength` / `FearBoost` | `0.80` / `0.38` | `0.78` / `0.42` | `0.88` / `0.45` | `0.42` / `0.28` | `0.84` / `0.72` | `0.82` / `0.42` |
-| `ApertureFStop` / `PanicFStop` | `3.2` / `2.0` | `6.3` / `4.5` | `2.0` / `1.4` | `3.5` / `2.4` | `4.0` / `2.0` | `2.6` / `1.8` |
-| `bEnableFocusHunting` / `LowLightMult` | `true` / `2.4` | `false` / `1.3` | `true` / `2.1` | `true` / `1.7` | `true` / `2.0` | `true` / `3.1` |
+| `ThreatGazeLockStrength` / `MaxDollyCm` | `0.36` / `205` | `0.30` / `195` | `0.58` / `225` | `0.20` / `185` | `0.24` / `220` | `0.34` / `210` |
+| `bEnableDynamicDOF` / `Aperture` -> `Panic` | `true` (`78%`) / `f/2.8 -> f/1.9` | `true` (`38%`) / `f/8.0 -> f/5.6` | `true` (`92%`) / `f/2.2 -> f/1.5` | `true` (`60%`) / `f/4.2 -> f/2.8` | `false` | `true` (`88%`) / `f/2.2 -> f/1.6` |
+| `bEnableFocusHunting` / `LowLightMult` | `true` (`86%`) / `2.45` | `false` | `true` (`52%`) / `2.05` | `false` | `false` | `true` (`95%`) / `3.15` |
 | `bEnableBodycamVHSPass` | `true` | `true` | `false` (clean) | `false` (clean) | `true` | `true` |
-| `FisheyeBarrelDistortion` / `Cubic` | `0.025` / `0.009` | `0.095` / `0.038` | `0.0` / `0.0` | `0.0` / `0.0` | `0.015` / `0.005` | `0.020` / `0.006` |
-| `VHSTemporalNoise` / `TrackingGlitch` | `0.24` / `0.14` | `0.08` / `0.02` | `0.0` / `0.0` | `0.0` / `0.0` | `0.06` / `0.0` | `0.30` / `0.0` |
-| `VHSScanline` / `ChromaticBleed` | `0.22` / `0.24` | `0.05` / `0.14` | `0.0` / `0.0` | `0.0` / `0.0` | `0.0` / `0.22` | `0.02` / `0.04` |
-| `VHSSensorTint` (RGBA) | `(0.95,0.99,0.88,0.38)` | `(0.90,0.96,0.95,0.30)` | `(1,1,1,0)` | `(1,1,1,0)` | `(0.98,0.94,0.94,0.18)` | `(0.62,1.0,0.78,0.52)` |
+| `bEnableBodycamLensDistortion` / `Barrel` | `true` (`54%`) / `0.018` | `true` (`84%`) / `0.088` | `false` / `0.0` | `false` / `0.0` | `false` / `0.0` | `true` (`46%`) / `0.016` |
+| `ClaustrophobicEdgeDarkening` | `0.12` | `0.22` | `0.0` | `0.0` | `0.19` | `0.26` |
+| `VHSTemporalNoise` / `TrackingGlitch` | `0.22` / `0.12` | `0.12` / `0.0` | `0.0` / `0.0` | `0.0` / `0.0` | `0.06` / `0.0` | `0.27` / `0.0` |
+| `VHSScanline` / `ChromaticBleed` | `0.18` / `0.22` | `0.0` / `0.14` | `0.0` / `0.0` | `0.0` / `0.0` | `0.0` / `0.16` | `0.0` / `0.04` |
+| `VHSSensorTint` (RGBA) | `(0.98,0.98,0.94,0.14)` | `(0.96,0.98,0.99,0.10)` | `(1,1,1,0)` | `(1,1,1,0)` | `(0.98,0.97,0.97,0.06)` | `(0.94,0.97,0.96,0.12)` |
 
 ### 3.1 Accessibility Comfort Scaling (`FAdaptiveCameraHorrorAccessibilitySettings`)
 
@@ -166,7 +169,7 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 ## 4. Verification, Building, and Packaging
 
 ### Automation Tests
-Includes **21** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 18 runtime tests and 3 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
+Includes **22** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 19 runtime tests and 3 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight and viewmodel synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
 
 ```powershell
 & "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
