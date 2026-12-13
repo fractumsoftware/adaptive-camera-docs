@@ -1,15 +1,15 @@
-# Changelog - Adaptive Camera (UE 5.8)
+# Changelog - Adaptive Camera (UE 5.8 and 5.9)
 
 All notable changes to the **Adaptive Camera** plugin line by **Fractum Software** are documented in this file.
 
 ---
 
-## [1.0.0] - Initial Fab Release (Unreal Engine 5.8)
+## [1.0.0] - Initial Fab Release (Unreal Engine 5.8 and 5.9)
 
 ### Target Platforms, Architecture, and Verification
-- Built and verified for **Unreal Engine 5.8** target platforms **Windows (`Win64`)** and **Linux** (Editor, `Development`, and `Shipping` UE builds, SM5 and SM6 desktop renderers, non-VR, `-Rocket -StrictIncludes`).
+- Built and verified for **Unreal Engine 5.8 and 5.9** target platforms **Windows (`Win64`)** and **Linux** (Editor, `Development`, and `Shipping` UE builds, SM5 and SM6 desktop renderers, non-VR, `-Rocket -StrictIncludes`).
 - Standalone isolated packaging (`Config/FilterPlugin.ini`) for all four plugins with zero cross-plugin dependencies, pure Fractum Software source, shaders, icons, `24` starter `UDataAsset` profiles (`6` per plugin, `Profile.MasterIntensity = 0.65`, category `MasterIntensity = 1.0`), and `2` fade/dither `UMaterialFunction` assets (`MF_AdaptiveCameraShooter_Dither` for close-range 3P character fade and `MF_AdaptiveCameraAction_Dither` for obstruction and close-range owner dithering).
-- **121 built-in plugin C++ automation tests** (`32` Shooter [`29` runtime and `3` Editor Studio] + `21` Horror + `38` Action-Adventure + `30` Strategy) covering spring convergence, preset bounds, accessibility overrides, runtime override persistence, cooperative `USpringArmComponent` smoothing, predictive collision feelers, close-range character fade and obstruction dithering (`CPD` index `0` and `CameraDitherOpacity`), movement anticipation, anisotropic location lag, pitch/slope/ceiling framing, spline camera rails, socket/component/world focus, pause freeze, `ACineCameraActor`/`ACameraActor` bypass, RDG shader parameter POD snapshots, Modular Feature Rack intensity gating, off-screen map alert beacons, and side-by-side coexistence.
+- **128 built-in plugin C++ automation tests** (`32` Shooter [`29` runtime and `3` Editor Studio] + `22` Horror + `43` Action-Adventure + `31` Strategy) covering spring convergence, preset bounds, accessibility overrides, runtime override persistence, cooperative `USpringArmComponent` smoothing, predictive collision feelers, close-range character fade and obstruction dithering (`CPD` index `0` and `CameraDitherOpacity`), movement anticipation, anisotropic location lag, pitch/slope/ceiling framing, spline camera rails, socket/component/world focus, pause freeze, `ACineCameraActor`/`ACameraActor` bypass, RDG shader parameter POD snapshots, Modular Feature Rack intensity gating, off-screen map alert beacons, and side-by-side coexistence.
 
 ### Adaptive Camera: Shooter (`1.0.0`)
 - First-person and third-person `UCameraModifier` (`EAdaptiveCameraShooterPerspectiveMode`) with runtime perspective and crosshair-aligned shoulder switching, optional perspective lock (`bLockThirdPersonPerspective`, `bLockThirdPersonWhileScoped`), `bUseIncomingBaseFOV`, crouch camera transitions, automatic `ECC_Camera` 3P collision avoidance and predictive corner avoidance, automatic close-range character and equipment fade (`MF_AdaptiveCameraShooter_Dither` with Custom Primitive Data index `0`), **3P movement anticipation**, **3P pivot lag** (horizontal follow controls with automatic vertical stair/fall smoothing), **3P pitch framing** (upward/downward distance framing), `bDrawCameraDebugShapes` 3D visualization, lateral strafe roll, jump and landing camera motion, synchronized reload motion, quick and cooked grenade throw motion (`1P` and `3P`), and directional explosion shockwaves.

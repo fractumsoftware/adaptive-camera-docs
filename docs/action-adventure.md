@@ -1,12 +1,12 @@
-# Adaptive Camera: Action-Adventure - Third-Person Melee and Lock-On Camera System (UE 5.8)
+# Adaptive Camera: Action-Adventure - Third-Person Melee and Lock-On Camera System (UE 5.8 and 5.9)
 
 **Fab Title:** `Adaptive Camera: Action-Adventure - Third-Person Melee and Lock-On Camera System`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8  
+**Target Engine:** Unreal Engine 5.8 and 5.9  
 **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, SDR and HDR output, non-VR)
 
-Blueprint-ready third-person camera modifier cooperating with `USpringArmComponent`, polarized exploration distance (`ExplorationCameraPullbackCm`) and combat distance expansion (`CombatDistanceExpansionCm`), over-the-shoulder framing, orbital inertia, diagonal and low-angle boss lock-on with target rack focus DOF, synchronized dolly-zoom, dodge and perfect evade reflex focus (`TriggerDodgeMotion`), 360-degree victim-centric incoming hit reaction and shockwave refraction (`TriggerIncomingHitReaction`, `TriggerShockwavePulse`), directional slash motion shear, dynamic optical lens vignette (`bEnableOpticalLensVignette`), two-shot dialogue camera, jump and landing motion, critical hit-stop with optional single-player world time dilation, low-health and healing states, animation notifies, and post-tonemap HLSL combat impact passes for **Action-Adventure** games in **Unreal Engine 5.8**.
+Blueprint-ready third-person camera modifier cooperating with `USpringArmComponent`, polarized exploration distance (`ExplorationCameraPullbackCm`) and combat distance expansion (`CombatDistanceExpansionCm`), over-the-shoulder framing, orbital inertia, diagonal and low-angle boss lock-on with target rack focus DOF, synchronized dolly-zoom, dodge and perfect evade reflex focus (`TriggerDodgeMotion`), 360-degree victim-centric incoming hit reaction and shockwave refraction (`TriggerIncomingHitReaction`, `TriggerShockwavePulse`), directional slash motion shear, dynamic optical lens vignette (`bEnableOpticalLensVignette`), two-shot dialogue camera, jump and landing motion, critical hit-stop with optional single-player world time dilation, low-health and healing states, animation notifies, and post-tonemap HLSL combat impact passes for **Action-Adventure** games in **Unreal Engine 5.8 and 5.9**.
 
 ---
 
@@ -130,7 +130,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 Includes **43** built-in C++ automation tests (`AdaptiveCamera.ActionAdventure.*`: 41 runtime tests and 2 Editor Studio tests) under `WITH_DEV_AUTOMATION_TESTS` covering spring convergence, preset blending, exploration pullback and combat expansion, accessibility scaling, runtime override persistence, exploration autofocus, lock-on framing, socket/component/world focus, soft lock and auto-break, dodge and perfect evade reflex dilation, incoming hit reaction and guard-break shockwaves, slash motion shear, optical lens vignette, spline camera rails (`Timed`/`Tethered`/`Manual`), cooperative `USpringArmComponent` smoothing and predictive feelers, close-range owner fade and `MF_AdaptiveCameraAction_Dither`, anisotropic lag, movement anticipation, pitch framing, slope pitch, ceiling anticipation, auto-follow, dialogue framing, critical hit-stop, low-health/healing states, animation notify radius isolation, non-finite input safety, HDR detection, and pause/cutscene bypass:
 
 ```powershell
-& "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
+& "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
   -unattended -nop4 -nosplash -RenderOffScreen -d3d12 `
   "-ExecCmds=Automation RunTests AdaptiveCamera.ActionAdventure;Quit" `
   "-TestExit=Automation Test Queue Empty"
@@ -139,8 +139,8 @@ Includes **43** built-in C++ automation tests (`AdaptiveCamera.ActionAdventure.*
 `Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icon, all 6 starter profiles (`Content/Presets/`), `Content/Materials/MF_AdaptiveCameraAction_Dither.uasset`, and `Shaders/AdaptiveCameraActionFX.usf` without `Binaries/` or `Intermediate/`:
 
 ```powershell
-# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
-& "<UE_5.8>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
+# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8 and 5.9's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
+& "<UE_5.8_or_5.9>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
   -Plugin="<PathToProject>\Plugins\AdaptiveCamera_Action\AdaptiveCamera_Action.uplugin" `
   -Package="<OutputDir>\AdaptiveCamera_Action" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes

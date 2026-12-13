@@ -1,13 +1,13 @@
-# Adaptive Camera: Horror - Survival Horror, Bodycam, and VHS Camera FX (UE 5.8)
+# Adaptive Camera: Horror - Survival Horror, Bodycam, and VHS Camera FX (UE 5.8 and 5.9)
 
 **Fab Title:** `Adaptive Camera: Horror - First-Person Camera System for Survival Horror`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8  
+**Target Engine:** Unreal Engine 5.8 and 5.9  
 **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output)  
 **Camera Perspective:** **First-Person Only**
 
-Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting DOF, directional jump scare shock springs, accessibility comfort scaling, and post-tonemap HLSL bodycam/VHS shader pass for survival horror, found-footage, and bodycam games in **Unreal Engine 5.8**.
+Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting DOF, directional jump scare shock springs, accessibility comfort scaling, and post-tonemap HLSL bodycam/VHS shader pass for survival horror, found-footage, and bodycam games in **Unreal Engine 5.8 and 5.9**.
 
 ---
 
@@ -172,7 +172,7 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 Includes **22** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 19 runtime tests and 3 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight and viewmodel synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
 
 ```powershell
-& "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
+& "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
   -unattended -nop4 -nosplash -RenderOffScreen -d3d12 -rdgimmediate -rdgvalidation `
   "-ExecCmds=Automation RunTests AdaptiveCamera.Horror;Quit" `
   "-TestExit=Automation Test Queue Empty"
@@ -182,8 +182,8 @@ Includes **22** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` 
 `Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, icons, presets, and `Shaders/AdaptiveCameraHorrorFX.usf` without `Binaries/` or `Intermediate/`:
 
 ```powershell
-# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
-& "<UE_5.8>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
+# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8 and 5.9's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
+& "<UE_5.8_or_5.9>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
   -Plugin="<PathToProject>\Plugins\AdaptiveCamera_Horror\AdaptiveCamera_Horror.uplugin" `
   -Package="<OutputDir>\AdaptiveCamera_Horror" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes

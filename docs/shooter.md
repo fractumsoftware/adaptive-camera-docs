@@ -1,12 +1,12 @@
-# Adaptive Camera: Shooter - First-Person and Third-Person Camera and Optical FX (UE 5.8)
+# Adaptive Camera: Shooter - First-Person and Third-Person Camera and Optical FX (UE 5.8 and 5.9)
 
 **Fab Title:** `Adaptive Camera: Shooter - Complete Camera System for FPS and TPS`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8  
+**Target Engine:** Unreal Engine 5.8 and 5.9  
 **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output)
 
-Blueprint-ready first-person and third-person shooter camera modifier, raycast autofocus DOF, accessibility scaling, animation notifies, and post-tonemap optical shader pass with 6 adaptable starter `UDataAsset` profiles (`Modern FPS`, `Classic FPS`, `Sniper Optics`, `Tactical TPS`, `Modern TPS`, `Hero Shooter`) in **Unreal Engine 5.8**.
+Blueprint-ready first-person and third-person shooter camera modifier, raycast autofocus DOF, accessibility scaling, animation notifies, and post-tonemap optical shader pass with 6 adaptable starter `UDataAsset` profiles (`Modern FPS`, `Classic FPS`, `Sniper Optics`, `Tactical TPS`, `Modern TPS`, `Hero Shooter`) in **Unreal Engine 5.8 and 5.9**.
 
 ---
 
@@ -52,7 +52,7 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
 3. The component guards against dedicated servers and non-local pawns, registering `UAdaptiveCameraShooterCameraModifier` on the owning local player's `APlayerCameraManager` during `BeginPlay` (and across possession/respawn transitions), auto-sampling `ACharacter` crouch, jump/fall, and landing states, and optionally driving an attached 1P weapon `USceneComponent` during corner lean (`SetLeanWeaponComponent`).
 4. **Additive `USpringArmComponent` Baseline and 1P/3P Switching Requirements:**
    - **3P Additive Framing:** Third-person mode preserves your existing `CameraBoom` (`USpringArmComponent`) and adds preset distance and shoulder offsets on top of it. Factory 3P presets are calibrated against a **`TargetArmLength = 215 cm`**, **`SocketOffset.Z = 44 cm`** baseline (`85 deg` 3P `FieldOfView`). On the standard UE Third Person Template (`TargetArmLength = 400 cm`, `SocketOffset = (0, 0, 0)`), presets keep that longer, lower arm until you match your `CameraBoom` (`215 cm` / `SocketOffset.Z = 44 cm`) or tune `ThirdPersonCameraPullbackCm` and vertical offset in the preset or Studio panel.
-   - **1P <-> 3P Switching:** Seamless switching assumes a character with a `USpringArmComponent` (`TargetArmLength >= 45 cm`) and a visible body mesh (`FirstPerson` moves the camera to `GetPawnViewLocation` eye height; `ThirdPerson` restores the boom plus the preset pullback and shoulder offset: `Tactical TPS` `-20 cm`, `Modern TPS` `-16 cm`, `Hero Shooter` `+108 cm`). On pure **First-Person templates without a `SpringArm`** (e.g., the UE First Person Template), only positive-pullback values (`Hero Shooter`, or raising `ThirdPersonCameraPullbackCm` up to `+150 cm`) push the camera backward, `Tactical TPS` / `Modern TPS` use negative pullback calibrated for an existing `SpringArm`, and full-body visibility depends on your character meshes' `OwnerNoSee` / `OnlyOwnerSee` flags.
+   - **1P <-> 3P Switching:** Direct switching assumes a character with a `USpringArmComponent` (`TargetArmLength >= 45 cm`) and a visible body mesh (`FirstPerson` moves the camera to `GetPawnViewLocation` eye height; `ThirdPerson` restores the boom plus the preset pullback and shoulder offset: `Tactical TPS` `-20 cm`, `Modern TPS` `-16 cm`, `Hero Shooter` `+108 cm`). On pure **First-Person templates without a `SpringArm`** (e.g., the UE First Person Template), only positive-pullback values (`Hero Shooter`, or raising `ThirdPersonCameraPullbackCm` up to `+150 cm`) push the camera backward, `Tactical TPS` / `Modern TPS` use negative pullback calibrated for an existing `SpringArm`, and full-body visibility depends on your character meshes' `OwnerNoSee` / `OnlyOwnerSee` flags.
 
 ### Step 2 - Select, Customize, or Save a `UAdaptiveCameraShooterProfileDataAsset`
 1. **Included Adaptable Starter Profiles (`Content/Presets/` - 6 data assets):**
@@ -145,7 +145,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 - **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 32 tests):**
   Includes 32 built-in C++ automation tests (29 runtime and 3 Editor Studio) under `WITH_DEV_AUTOMATION_TESTS` covering damped spring convergence, preset `.uasset` parity, accessibility scaling, runtime override persistence, PlayerController respawn and lifecycle isolation, first-person and third-person framing and collision, cooperative `USpringArmComponent` smoothing and predictive feelers, close-range character fade and `MF_AdaptiveCameraShooter_Dither`, anisotropic lag, movement anticipation, pitch framing, slope pitch, ceiling anticipation, 1P isolation guards, recoil, reload, jump/landing, sniper scope optics, editor preview volume targeting, HDR output auto-bypass, and pause/cutscene bypass. Run headless via:
 ```powershell
-& "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
+& "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
   -unattended -nop4 -nosplash -NullRHI `
   "-ExecCmds=Automation RunTests AdaptiveCamera.Shooter;Quit" `
   "-TestExit=Automation Test Queue Empty"
@@ -153,8 +153,8 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 - **Packaging (`Config/FilterPlugin.ini`):** Includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages all 6 starter profiles (`Content/Presets/`), `Content/Materials/MF_AdaptiveCameraShooter_Dither.uasset`, icons, shaders, and source without `Binaries/` or `Intermediate/`.
 
 ```powershell
-# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
-& "<UE_5.8>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
+# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8 and 5.9's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
+& "<UE_5.8_or_5.9>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
   -Plugin="<PathToProject>\Plugins\AdaptiveCamera_Shooter\AdaptiveCamera_Shooter.uplugin" `
   -Package="<OutputDir>\AdaptiveCamera_Shooter" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes

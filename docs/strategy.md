@@ -1,12 +1,12 @@
-# Adaptive Camera: Strategy (UE 5.8)
+# Adaptive Camera: Strategy (UE 5.8 and 5.9)
 
 **Fab Title:** `Adaptive Camera: Strategy - Complete Camera System for Strategy Games`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
-**Target Engine:** Unreal Engine 5.8  
+**Target Engine:** Unreal Engine 5.8 and 5.9  
 **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output, with automatic 2D marker fallback under Forward MSAA)
 
-Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCameraStrategyPawn` supporting perspective and orthographic projections, 3D ground-pivot spherical orbit and tilt, 1:1 ground-grab map panning, exponential diagonal zoom-to-cursor, world XY map bounds, zoom-to-pitch curve, non-invasive overlay mode, altitude-coupled tilt-shift DOF, runtime overrides, accessibility scaling, 6-mode Blueprint-customizable 3D world-space `SceneDepth` tactical scan and gameplay markers with up to 4 concurrent world markers (`TacticalScan`, `UnitSelection`, `AttackOrder`, `DefenseOrder`, `MoveOrder`, `ConstructOrder`), directional perimeter map alerts, distance- and altitude-attenuated explosion shocks, low-altitude battlefield proximity rumble, and a single post-tonemap HLSL shader pass for **real-time strategy, city-building, 4X, and isometric games** in **Unreal Engine 5.8**.
+Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCameraStrategyPawn` supporting perspective and orthographic projections, 3D ground-pivot spherical orbit and tilt, 1:1 ground-grab map panning, exponential diagonal zoom-to-cursor, world XY map bounds, zoom-to-pitch curve, non-invasive overlay mode, altitude-coupled tilt-shift DOF, runtime overrides, accessibility scaling, 6-mode Blueprint-customizable 3D world-space `SceneDepth` tactical scan and gameplay markers with up to 4 concurrent world markers (`TacticalScan`, `UnitSelection`, `AttackOrder`, `DefenseOrder`, `MoveOrder`, `ConstructOrder`), directional perimeter map alerts, distance- and altitude-attenuated explosion shocks, low-altitude battlefield proximity rumble, and a single post-tonemap HLSL shader pass for **real-time strategy, city-building, 4X, and isometric games** in **Unreal Engine 5.8 and 5.9**.
 
 ---
 
@@ -48,12 +48,12 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 
 ### Step 2 - Select, Customize, or Save a `UAdaptiveCameraStrategyProfileDataAsset`
 1. **Included Adaptable Starter Profiles (`Content/Presets/` - 6 data assets):**
-   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_GrandTacticalRTS` (`Tactical Field Command`)
-   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_DioramaTiltShift4X` (`Miniature Tilt-Shift Diorama`)
-   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_IsometricSquadCommand` (`Isometric Squad Tactics`)
-   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_CityBuilderMacro` (`Urban Construction Macro`)
-   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_GrandMapOverview` (`Grand Map Overview`)
-   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_HeavySiegeBattlefield` (`Heavy Siege Battlefield`)
+   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_GrandTacticalRTS` (`Balanced Tactical`)
+   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_DioramaTiltShift4X` (`Miniature Diorama`)
+   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_IsometricSquadCommand` (`Isometric Tactics`)
+   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_CityBuilderMacro` (`Free Camera`)
+   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_GrandMapOverview` (`Realistic Aerial`)
+   - `/AdaptiveCamera_Strategy/Presets/DA_Strategy_HeavySiegeBattlefield` (`Siege Battlefield`)
    All 6 starter profiles serve as customizable baselines that can be tuned or duplicated for any strategy, tactics, 4X, or urban planning scale.
 2. **Studio panel (`AdaptiveCameraStrategyStudioTab`):** Open from the Level Editor Play toolbar to load any of the 6 starter profiles from the 3x2 **Apply Preset** selector in the top profile bar, tune parameters across **4 feature rack tabs** (**Pan and Zoom**, **Shock and Rumble**, **Post-Process**, **Accessibility**), inspect **Live Preview** and **A/B Split Compare**, save new Data Assets under `/Game/`, apply/revert viewport previews (`Ctrl+Z`), or trigger 3D world shader modes in **Live PIE Tester**.
 
@@ -74,12 +74,14 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 | **`TriggerTacticalScanAtCursor`** / **`TriggerTacticalScanPulse`** | `(float Intensity = 1.0, float DurationOverride = -1.0)` | Launches an expanding 3D world-space `TacticalScan` wave, reticle, and coordinate grid. |
 | **`TriggerWorldShaderMode`** / **`TriggerWorldShaderModeAtCursor`** | `(EAdaptiveCameraStrategyScanMode Mode, ...)` | Launches `TacticalScan`, `UnitSelection`, `AttackOrder`, `DefenseOrder`, `MoveOrder`, or `ConstructOrder` at world or cursor coordinates. |
 | **`SetScanModeEnabled`** / **`SetTacticalShaderSystemEnabled`** | `(EAdaptiveCameraStrategyScanMode Mode, bool bEnabled)` / `(bool bEnabled)` | Enables or disables individual or all 6 3D world shader modes at runtime without mutating data assets. |
-| **`TriggerMapAlert`** / **`TriggerMapAlertWithColor`** | `(AlertWorldLocation, ...)` | Triggers profile-colored or custom-colored off-screen directional edge beacons (up to 4 concurrent channels, auto-hiding when framed; `OnMapAlertTriggered`). |
+| **`StepCardinalYaw`** / **`SetCardinalRotationLockOverride`** | `(int32 StepDirection = 1)` / `(bool bLockCardinals)` | Steps yaw by 90 degrees around `CardinalBaseYawDegrees` or switches between 4-cardinal locking and continuous 360-degree rotation without magnet. |
+| **`SetManualPitchTiltAllowedOverride`** / **`IsManualPitchTiltAllowed`** | `(bool bAllowManualTilt)` / `() const -> bool` | Enables or locks manual pitch tilt relative to the altitude-coupled pitch curve (`bAllowManualPitchTilt`). |
+| **`TriggerMapAlert`** / **`TriggerMapAlertWithColor`** / **`TriggerMapAlertStyled`** | `(AlertWorldLocation, ...)` | Triggers 3-layer directional edge indicators (dark scrim, tapered inset rim bar, outward SDF chevron) with urgency styles (`Critical`, `Tactical`, `Informational`), HUD safe margin (`MapAlertSafeMargin`), continuous 360-degree behind-camera projection, and tangential de-clustering (up to 4 concurrent channels; decoupled from `Explosion Shock`). |
 | **Trigger Explosion Shock** (`TriggerArtilleryShock`) / **Compute Explosion Shock Attenuation** (`ComputeArtilleryShockAttenuation`) | `(ImpactWorldLocation, Intensity = 1.0)` | Triggers distance- and altitude-attenuated explosion shockwave and additive `SceneFringeIntensity` over scene PostProcessVolume/camera chromatic baseline (**On Explosion Shock Triggered** / `OnArtilleryShockTriggered`). |
 | **`RegisterOrUpdateCombatZone`** / **`UnregisterCombatZone`** / **`ClearCombatZones`** | `(FName ZoneId, ...)` | Manages battlefield combat zones driving low-altitude proximity rumble (`OnCombatProximityIntensityChanged`). |
 | **`SwitchProfile`** / **`ApplyProfileSnapshot`** | `(NewProfile / NewSnapshot, float BlendTime = -1.0)` | Blends between profiles or dynamically modified `FAdaptiveCameraStrategyProfileSnapshot` structs while preserving active runtime overrides. |
 
-- **Runtime Overrides and State Getters (`Category = "Adaptive Camera|Runtime"` / `"Adaptive Camera|Strategy"`):** Matching setters/getters on both Component and CameraModifier (`SetMasterIntensityOverride`, `SetRuntimeMasterIntensityScale`, `SetAccessibilityOverrides`, `SetMotionIntensityScale`, `SetCameraRollScale`, `SetChromaticAberrationScale`, `SetReduceFlashIntensity`, `SetBypassForCineCamera`, `SetBypassForExternalCameraActors`, `SetOrthographicProjectionOverride`, `ClearOrthographicProjectionOverride`, `IsOrthographicProjectionActive`, `GetCurrentOrthoWidthCm`, `SetMapBoundsOverride`, `ClearMapBoundsOverride`, `HasMapBoundsOverride`, `SetZoomAltitudeRangeOverride`, `ClearZoomAltitudeRangeOverride`, `HasZoomAltitudeRangeOverride`, `GetActiveWorldMarkerCount`, `SetGroundReferenceElevation`, `SetActiveWorldMarkerMode`, `CycleActiveWorldMarkerMode`, `SetScanModeEnabled`, `ClearScanModeOverrides`, `SetTacticalShaderSystemEnabled`, `ClearTacticalShaderSystemOverride`, `GetActiveSettings`, `GetCurrentZoomAlpha`, `GetTargetZoomAlpha`, `GetLastGroundAimPoint`).
+- **Runtime Overrides and State Getters (`Category = "Adaptive Camera|Runtime"` / `"Adaptive Camera|Strategy"`):** Matching setters/getters on both Component and CameraModifier (`SetMasterIntensityOverride`, `SetRuntimeMasterIntensityScale`, `SetAccessibilityOverrides`, `SetMotionIntensityScale`, `SetCameraRollScale`, `SetChromaticAberrationScale`, `SetReduceFlashIntensity`, `SetBypassForCineCamera`, `SetBypassForExternalCameraActors`, `SetOrthographicProjectionOverride`, `ClearOrthographicProjectionOverride`, `IsOrthographicProjectionActive`, `GetCurrentOrthoWidthCm`, `SetCardinalRotationLockOverride`, `ClearCardinalRotationLockOverride`, `IsCardinalRotationLocked`, `SetManualPitchTiltAllowedOverride`, `ClearManualPitchTiltAllowedOverride`, `IsManualPitchTiltAllowed`, `SetMapBoundsOverride`, `ClearMapBoundsOverride`, `HasMapBoundsOverride`, `SetZoomAltitudeRangeOverride`, `ClearZoomAltitudeRangeOverride`, `HasZoomAltitudeRangeOverride`, `GetActiveWorldMarkerCount`, `SetGroundReferenceElevation`, `SetActiveWorldMarkerMode`, `CycleActiveWorldMarkerMode`, `SetScanModeEnabled`, `ClearScanModeOverrides`, `SetTacticalShaderSystemEnabled`, `ClearTacticalShaderSystemOverride`, `GetActiveSettings`, `GetCurrentZoomAlpha`, `GetTargetZoomAlpha`, `GetLastGroundAimPoint`).
 - **Animation Notify (`UAdaptiveCameraStrategyAnimNotify`):** Supports `TacticalScanPulse`, `UnitSelectionMarker`, `AttackOrderMarker`, `DefenseOrderMarker`, `MoveOrderMarker`, `ConstructOrderMarker`, `MapAlert`, and `ArtilleryShock` (labeled `Explosion Shock` in Editor UI).
 - **Shipping, Orthographic, and Asset Manager Notes:**
   - `AdaptiveCameraStrategyFX.usf` targets Unreal Engine desktop SDR post-tonemap output (`r.HDR.EnableHDROutput 0`, SM5 and SM6 renderers, non-VR), with automatic camera-projected 2D fallback when Forward Shading MSAA (`NumSamples > 1`) is active, translucent horizontal plane projection for non-depth-writing surfaces, and anti-washout compositing on bright snow/sand (`SceneColorRGB > 0.90`).
@@ -93,19 +95,19 @@ Blueprint-ready aerial strategy camera modifier and plug-and-play `AAdaptiveCame
 
 All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each category `MasterIntensity = 1.0`.
 
-| Parameter | `Tactical Field Command` | `Miniature Tilt-Shift Diorama` | `Isometric Squad Tactics` | `Urban Construction Macro` | `Grand Map Overview` | `Heavy Siege Battlefield` |
+| Parameter | `Balanced Tactical` | `Miniature Diorama` | `Isometric Tactics` | `Free Camera` | `Realistic Aerial` | `Siege Battlefield` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `MinZoomAltitudeCm` / `MaxZoomAltitudeCm` | `450` / `30000` | `350` / `22000` | `320` / `18000` | `300` / `36000` | `1200` / `95000` | `480` / `32000` |
-| `NearZoomPitchDegrees` / `FarZoomPitchDegrees` | `-34` / `-68` | `-32` / `-64` | `-38` / `-64` | `-30` / `-70` | `-42` / `-82` | `-30` / `-68` |
-| `NearZoomFOV` / `FarZoomFOV` (deg) | `60` / `56` | `56` / `52` | `58` / `54` | `58` / `56` | `58` / `54` | `60` / `55` |
-| `PanDampingSpeed` / `MomentumTilt` (deg) | `9.5` / `1.4` | `8.0` / `1.1` | `11.5` / `1.8` | `9.5` / `0.9` | `8.5` / `0.85` | `9.5` / `1.9` |
-| `bEnableAerialHover` (`Amplitude` cm) | `false` (`8.0`) | `true` (`2.5`) | `false` (`8.0`) | `false` (`8.0`) | `false` (`8.0`) | `false` (`8.0`) |
-| `bEnableTiltShiftDOF` (`Near / Far f-stop`) | `true` (`5.6 / 4.0`) | `true` (`2.8 / 2.0`) | `true` (`6.3 / 4.8`) | `true` (`11.0 / 8.0`) | `false` (`16.0`) | `true` (`4.0 / 5.6`) |
-| `bEnableTiltShiftEdgeBlur` (`Strength`) | `true` (`0.28`) | `true` (`0.42`) | `true` (`0.20`) | `false` (`0.0`) | `false` (`0.0`) | `true` (`0.22`) |
-| `DefaultScanMode` | `AttackOrder` | `TacticalScan` | `MoveOrder` | `ConstructOrder` | `TacticalScan` | `AttackOrder` |
-| `ScanWorldMaxRadiusCm` / `GridCellCm` | `5500` / `300` | `4500` / `250` | `3200` / `175` | `6800` / `400` | `22000` / `1200` | `7500` / `350` |
-| `Explosion Shock` (`deg / PosCm`) | `1.8` / `24` | `1.2` / `16` | `2.4` / `32` | `Off` | `1.2` / `20` | `4.0` / `52` |
-| `Combat Proximity Rumble` | `true` (`5.5 cm`) | `true` (`4.0 cm`) | `true` (`7.0 cm`) | `false` | `false` | `true` (`11.5 cm`) |
+| Projection / `FOV` or `OrthoWidth` | Persp `56 / 51` | Tele `42 / 36` | Ortho `1400 / 19000` | Persp `62 / 58` | Persp `52 / 46` | Persp `64 / 58` |
+| `MinZoomAltitudeCm` / `MaxZoomAltitudeCm` | `420` / `28000` | `360` / `20000` | `550` / `14000` | `300` / `38000` | `420` / `34000` | `380` / `30000` |
+| `NearZoomPitch` / `FarZoomPitch` (deg) | `-35` / `-66` | `-34` / `-58` | `-35.26` (locked) | `-32` / `-68` (free) | `-26` / `-64` | `-22` / `-54` |
+| Yaw / Inertia Mode | `360` damped | `360` smooth | `4` cardinals (`90` deg) | Rigid `1:1` (no inertia) | `360` weighted + bank | `360` combat + bank |
+| `PanDamping` / `MomentumTilt` (deg) | `11.2` / `0.68` | `7.8` / `0.45` | `14.0` / `Off` | `Off` (`bRigidNoInertia`) | `3.5` / `2.35` | `6.8` / `1.65` |
+| `bEnableAerialHover` (`Amp` / `Irreg`) | `false` | `false` | `false` | `false` | `true` (`6.5 cm` / `0.82`) | `false` |
+| `DOF` (`Near / Far f-stop`) / Reactive | `true` (`6.3 / 9.0`) | `true` (`2.4 / 2.0`) | `false` | `false` | `true` (`3.2 / 6.3`, `f/2.0`) | `true` (`3.5 / 6.8`, `f/2.4`) |
+| `bEnableTiltShiftEdgeBlur` (`Strength`) | `false` | `true` (`0.44`) | `false` | `false` | `false` | `false` |
+| `DefaultScanMode` / Alert Style | `MoveOrder` / `Tactical` | `TacticalScan` / `Info` | `MoveOrder` / `Tactical` | `ConstructOrder` / `Info` | `TacticalScan` / `Tactical` | `AttackOrder` / `Critical` |
+| `Explosion Shock` (`deg / PosCm`) | `1.6` / `20` | `Off` | `1.1` / `14` | `Off` | `2.2` / `28` | `4.4` / `56` |
+| `Combat Proximity Rumble` | `true` (`4.2 cm`) | `false` | `false` | `false` | `true` (`6.0 cm`) | `true` (`12.5 cm`) |
 
 ---
 
@@ -114,7 +116,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 Includes **30** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`: 28 runtime tests and 2 Editor Studio tests) under `WITH_DEV_AUTOMATION_TESTS` covering spring convergence, preset blending, accessibility scaling, orbital input, zoom-to-cursor, cliff and floorless terrain elevation, low-priority pawn input gating, floor clearance, orthographic mode, 3D `SceneDepth` and translucent surface markers, snow/bright-surface compositing, off-screen map alerts, explosion shock attenuation, additive `SceneFringeIntensity`, `AssetManager` cook rules, combat proximity rumble, `UnPossess` cleanup, Blueprint runtime overrides, and pause/cutscene bypass:
 
 ```powershell
-& "<UE_5.8>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
+& "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
   -unattended -nop4 -nosplash -RenderOffScreen -d3d12 -rdgimmediate -rdgvalidation `
   "-ExecCmds=Automation RunTests AdaptiveCamera.Strategy;Quit" "-TestExit=Automation Test Queue Empty"
 ```
@@ -123,8 +125,8 @@ Includes **30** built-in C++ automation tests (`AdaptiveCamera.Strategy.*`: 28 r
 `Config/FilterPlugin.ini` includes `/Config/...`, `/Content/...`, `/Resources/...`, `/Shaders/...`, `/Source/...`, and `/README.md` under `[FilterPlugin]` so `BuildPlugin` packages source, all 6 starter profiles, icon resources, and `Shaders/AdaptiveCameraStrategyFX.usf` without `Binaries/` or `Intermediate/`:
 
 ```powershell
-# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
-& "<UE_5.8>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
+# Ensure LINUX_MULTIARCH_ROOT points to Unreal Engine 5.8 and 5.9's v26_clang-20.1.8-rockylinux8 toolchain when compiling Linux targets
+& "<UE_5.8_or_5.9>\Engine\Build\BatchFiles\RunUAT.bat" BuildPlugin `
   -Plugin="<PathToProject>\Plugins\AdaptiveCamera_Strategy\AdaptiveCamera_Strategy.uplugin" `
   -Package="<OutputDir>\AdaptiveCamera_Strategy" `
   -TargetPlatforms=Win64+Linux -Rocket -StrictIncludes

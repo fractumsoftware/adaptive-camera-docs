@@ -1,4 +1,4 @@
-# Adaptive Camera - Official Documentation (Unreal Engine 5.8)
+# Adaptive Camera - Official Documentation (Unreal Engine 5.8 and 5.9)
 
 **Publisher:** Fractum Software  
 **Engine Version:** Unreal Engine `5.8`  
@@ -9,7 +9,7 @@
 
 ## Product line overview
 
-The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugins. Every plugin compiles and runs independently with zero shared-core plugins, zero cross-plugin dependencies, isolated UHT symbols, dedicated shader mounts (`/Plugin/AdaptiveCamera_*`), non-colliding Console Variables, and its own dockable Editor Studio panel. You can enable a single plugin or install all four side-by-side in the same project.
+The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 and 5.9 plugins. Every plugin compiles and runs independently with zero shared-core plugins, zero cross-plugin dependencies, isolated UHT symbols, dedicated shader mounts (`/Plugin/AdaptiveCamera_*`), non-colliding Console Variables, and its own dockable Editor Studio panel. You can enable a single plugin or install all four side-by-side in the same project.
 
 | Plugin | Perspective Scope | Starter profiles (`6` each - `24` total) | Documentation |
 | :--- | :--- | :--- | :--- |
@@ -26,7 +26,7 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugi
 
 ## 4-step quick start (all plugins)
 
-1. **Install and Enable:** Install the plugin via Fab / Epic Games Launcher (or copy `Plugins/AdaptiveCamera_<Genre>/` into `<PathToProject>/Plugins/`), open your UE 5.8 project, enable the plugin in **Edit -> Plugins -> Camera**, and restart the Editor.
+1. **Install and Enable:** Install the plugin via Fab / Epic Games Launcher (or copy `Plugins/AdaptiveCamera_<Genre>/` into `<PathToProject>/Plugins/`), open your UE 5.8 and 5.9 project, enable the plugin in **Edit -> Plugins -> Camera**, and restart the Editor.
 2. **Attach Component (or Assign `AAdaptiveCameraStrategyPawn`):** Add the plugin's Actor Component (`UAdaptiveCamera<Genre>Component`) to your Player Character, Pawn, or `APlayerController` (or set your Strategy GameMode `DefaultPawnClass` to `AAdaptiveCameraStrategyPawn` for zero-boilerplate controls). The component skips dedicated servers and remote proxies automatically and registers its `UCameraModifier` on local players.
 3. **Assign an Adaptable Preset:** Enable **Show Plugin Content** in the Content Browser and pick one of the `6` included `UDataAsset` profiles (`Content/Presets/`) in **Default Profile**, or click **Temp Scratch** / **Save as DataAsset...** in the Studio panel. Every starter profile defaults to `Profile.MasterIntensity = 0.65` and category `MasterIntensity = 1.0`.
 4. **Tune Live in the Editor Studio panel:** Open the dockable Studio panel from **Tools -> Adaptive Camera: <Genre>** or `PlayToolBar` to edit feature rack cards (`4` rack tabs on all four plugins), toggle **Live Preview**, inspect **A/B Split Compare**, apply/revert viewport previews (`Ctrl+Z`), and test gameplay impulses live in PIE via **Live PIE Tester**.
@@ -35,7 +35,7 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugi
 
 ## Shared architecture and runtime guarantees
 
-- **Strict Runtime and Editor split and automation suite:** Runtime modules carry zero `UnrealEd`, `Slate`, `ToolMenus`, `LevelEditor`, or `CinematicCamera` dependencies, build cleanly for `Win64` and `Linux` (`Development` and `Shipping`, `-Rocket -StrictIncludes`), and include **121 built-in plugin C++ automation tests** (`32` Shooter [`29` runtime and `3` Editor Studio] + `21` Horror + `38` Action-Adventure + `30` Strategy).
+- **Strict Runtime and Editor split and automation suite:** Runtime modules carry zero `UnrealEd`, `Slate`, `ToolMenus`, `LevelEditor`, or `CinematicCamera` dependencies, build cleanly for `Win64` and `Linux` (`Development` and `Shipping`, `-Rocket -StrictIncludes`), and include **128 built-in plugin C++ automation tests** (`32` Shooter [`29` runtime and `3` Editor Studio] + `22` Horror + `43` Action-Adventure + `31` Strategy).
 - **Pause freeze and Sequencer compatibility:** Every modifier freezes procedural oscillation, breathing/physiological timers, and time-varying post-process timers automatically while `World->IsPaused()` is true, and bypasses modification on `ACineCameraActor` cameras (`bBypassForCineCamera = true`) and external `ACameraActor` cameras (`bBypassForExternalCameraActors = true`) by default.
 - **Incoming FOV, predictive collision, and dithering:** Shooter, Horror, and Action support `bUseIncomingBaseFOV` when integrating with existing camera setups. Shooter 3P includes automatic `USpringArmComponent` collision smoothing, predictive corner avoidance, automatic vertical stair/fall smoothing, and close-range character fade (`MF_AdaptiveCameraShooter_Dither` with Custom Primitive Data index `0`, keeping walls opaque), while exposing horizontal pivot lag, lateral movement anticipation, and pitch distance framing in the Studio panel; Action-Adventure includes cooperative `USpringArmComponent` collision feelers plus environment obstruction and close-range owner dithering (`MF_AdaptiveCameraAction_Dither`), along with anisotropic Z-lag, movement anticipation, pitch/slope/ceiling framing, and opt-in auto-follow. Action also includes flexible `Actor`/`Socket`/`Component`/`WorldLocation` lock-on targeting (`HardLock`/`SoftLock`, auto-break) and `AAdaptiveCameraActionSplineActor` camera rails (`Timed`, `Tethered`, `Manual`).
 - **ViewRect-safe RDG post-process (`EPostProcessingPass::Tonemap`):** Every HLSL shader pass targets Unreal Engine desktop SDR output (`r.HDR.EnableHDROutput 0`, with automatic Forward MSAA handling) and clamps texture sampling inside `ViewRect` bilinear bounds for screen percentage scaling, up to 4-player local split-screen, PIE, Editor preview, and Movie Render Queue offline renders.
@@ -55,7 +55,7 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 plugi
 
 ## Frequently Asked Questions (FAQ)
 
-**Can I install all four plugins in the same Unreal Engine 5.8 project?**  
+**Can I install all four plugins in the same Unreal Engine 5.8 and 5.9 project?**  
 Yes. All four plugins use isolated modules, UHT symbol prefixes, `FPrimaryAssetType` identifiers, toolbar tabs, CVars, and shader virtual paths (`/Plugin/AdaptiveCamera_*`).
 
 **Does Adaptive Camera require C++ in my project?**  
