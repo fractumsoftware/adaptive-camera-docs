@@ -77,7 +77,7 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
 | :--- | :--- | :--- |
 | **`TriggerRecoil`** | `(float Intensity = 1.0, float HorizontalBias = 0.0)` | Damped-spring weapon recoil impulse on fire (scaled in 3P by `ThirdPersonHipRecoilScale` / `ThirdPersonADSRecoilScale`). |
 | **`TriggerReloadCameraMotion`** | `(float DurationOverride = -1.0, float Intensity = 1.0)` | Synchronized reload camera motion, scaled in 3P by `ThirdPersonReloadMotionScale`. |
-| **`CancelReloadCameraMotion`** | `()` | Smoothly cancels an active reload camera motion sequence. |
+| **`CancelReloadCameraMotion`** | `None` | Smoothly cancels an active reload camera motion sequence. |
 | **`SetSuppressionLevel`** | `(float NewSuppression01)` | Sets passive incoming-fire suppression state (`[0..1]`), sustaining across `SuppressionSustainDuration` before decaying with peripheral world blur, desaturation, and tunnel vignette. |
 | **`TriggerSuppression`** | `(FVector ThreatOrigin, float Intensity = 1.0)` | Accumulates passive incoming-fire suppression (and optional directional flinch) from `ThreatOrigin`. |
 | **`TriggerDamageImpact`** | `(FVector DamageOrigin, float Intensity = 1.0)` | Directional spring impulse and shader damage indicator pointing toward `DamageOrigin`. |
@@ -86,22 +86,22 @@ Blueprint-ready first-person and third-person shooter camera modifier, raycast a
 | **`TriggerJump`** | `(float Intensity = 1.0)` | Triggers jump camera motion (auto-detected on `ACharacter`). |
 | **`TriggerLandingImpact`** | `(float ImpactSpeedZ = 600.0)` | Fall-speed-scaled landing absorption and micro-vibration up to `LandingImpactMaxScale`. |
 | **`TriggerGrenadeThrow`** | `(float Intensity = 1.0)` | Quick grenade throw motion (full scale in 1P; scaled by `ThirdPersonGrenadeThrowScale` in 3P when `bAllowGrenadeThrowInThirdPerson = true`). |
-| **`StartGrenadeWindup`** | `()` | Enters a static grenade cook hold, accumulating charge up to `GrenadeMaxCookDuration`. |
+| **`StartGrenadeWindup`** | `None` | Enters a static grenade cook hold, accumulating charge up to `GrenadeMaxCookDuration`. |
 | **`ReleaseGrenadeThrow`** | `(float Intensity = 1.0)` | Releases a held grenade throw, scaling camera impulse between `GrenadeQuickThrowScale` and `GrenadeCookedThrowMaxScale` by cook duration. |
-| **`CancelGrenadeWindup`** | `()` | Smoothly relaxes an active grenade wind-up back to neutral. |
+| **`CancelGrenadeWindup`** | `None` | Smoothly relaxes an active grenade wind-up back to neutral. |
 | **`SetAimingState`** | `(bool bNewAiming)` | Enables/disables **ADS**: zoom transition, `ADSApertureFStop`, optional near-weapon blur (`bEnableADSNearWeaponBlur`), reactive Sniper Scope (`bEnableSniperScope`), optic curvature, 1P ADS weapon micro-motion, and 3P ADS framing. |
-| **`SetADSZoomFOVOverride`** / **`SetWeaponZoomMagnification`** / **`AdjustADSZoomFOV`** / **`ClearADSZoomFOVOverride`** | `(float TargetADSFOV)` / `(float Magnification)` / `(float DeltaFOV)` / `()` | Non-mutating runtime variable ADS/scope zoom overrides (`[5..115 deg]`) for variable-optic scopes and weapon attachments (`GetEffectiveADSFOV`, `HasADSZoomFOVOverride`). |
-| **`GetRecommendedLookSensitivityScale`** *(pure)* | `() const -> float` | Returns a look sensitivity multiplier `[0.06..1.5]` scaled to live ADS and Sniper Scope FOV. |
-| **`IsAiming`** / **`IsSprinting`** / **`GetLeanInput`** / **`GetCurrentProfile`** *(pure)* | `() const` | Reads current component ADS aim state, sprint flag, normalized lean input `[-1..+1]`, and active `UAdaptiveCameraShooterProfileDataAsset`. |
-| **`IsSniperScopeActive`** / **`GetSniperScopeAlpha`** / **`GetCurrentFocusDistance`** *(pure)* | `() const` | Queries active Sniper Scope state, normalized `[0..1]` scope weight, and current raycast autofocus focal distance (`cm`). |
-| **`SetCrouchState`** / **`ClearCrouchStateOverride`** | `(bool bNewCrouched)` / `()` | Sets explicit crouch override or clears it to resume automatic `ACharacter` / `UPawnMovementComponent` detection for 1P/3P crouch transitions. |
+| **`SetADSZoomFOVOverride`** / **`SetWeaponZoomMagnification`** / **`AdjustADSZoomFOV`** / **`ClearADSZoomFOVOverride`** | `(float TargetADSFOV)` / `(float Magnification)` / `(float DeltaFOV)` / `None` | Non-mutating runtime variable ADS/scope zoom overrides (`[5..115 deg]`) for variable-optic scopes and weapon attachments (`GetEffectiveADSFOV`, `HasADSZoomFOVOverride`). |
+| **`GetRecommendedLookSensitivityScale`** *(pure)* | `None -> float` | Returns a look sensitivity multiplier `[0.06..1.5]` scaled to live ADS and Sniper Scope FOV. |
+| **`IsAiming`** / **`IsSprinting`** / **`GetLeanInput`** / **`GetCurrentProfile`** *(pure)* | `None (const)` | Reads current component ADS aim state, sprint flag, normalized lean input `[-1..+1]`, and active `UAdaptiveCameraShooterProfileDataAsset`. |
+| **`IsSniperScopeActive`** / **`GetSniperScopeAlpha`** / **`GetCurrentFocusDistance`** *(pure)* | `None (const)` | Queries active Sniper Scope state, normalized `[0..1]` scope weight, and current raycast autofocus focal distance (`cm`). |
+| **`SetCrouchState`** / **`ClearCrouchStateOverride`** | `(bool bNewCrouched)` / `None` | Sets explicit crouch override or clears it to resume automatic `ACharacter` / `UPawnMovementComponent` detection for 1P/3P crouch transitions. |
 | **`SetLeanInput`** | `(float NewLeanInput)` | Normalized lean input `[-1..+1]` driving lateral/forward corner peeking (`LeanHorizontalOffset`, `LeanForwardPeekOffset`) with 1P weapon sync or `ECC_Camera`-swept 3P peeking. |
-| **`SetLeanWeaponComponent`** / **`ClearLeanWeaponComponent`** | `(USceneComponent* InWeaponOrArmsComponent)` / `()` | Couples a 1P weapon/arms component so `UAdaptiveCameraShooterComponent` applies synchronized lean and ADS micro-motion automatically. |
+| **`SetLeanWeaponComponent`** / **`ClearLeanWeaponComponent`** | `(USceneComponent* InWeaponOrArmsComponent)` / `None` | Couples a 1P weapon/arms component so `UAdaptiveCameraShooterComponent` applies synchronized lean and ADS micro-motion automatically. |
 | **`GetFirstPersonLeanWeaponTransform`** / **`GetFirstPersonADSWeaponMicroMotion`** / **`GetFirstPersonViewmodelSyncTransform`** *(pure)* | `(FVector& OutLocalOffset, FRotator& OutLocalRotation) const` | Computes additive local-space 1P weapon lean transform, ADS recoil/breathing micro-motion, or combined viewmodel sync transform for Blueprint or AnimGraph use. |
 | **`SwitchProfile`** | `(UAdaptiveCameraShooterProfileDataAsset* NewProfile, float BlendTime = -1.0)` | Blends between two profiles at runtime while preserving active runtime overrides (ignores invalid/null profiles). |
-| **`IsCameraCompressedByCollision`** / **`GetCurrentCollisionCompressionRatio`** *(pure)* | `() const -> bool` / `float` | Queries active third-person collision/feeler arm compression and distance ratio `[0..1]`. |
-| **`GetActiveDitheredActorCount`** / **`GetCurrentOwnerDitherOpacity`** *(pure)* | `() const -> int32` / `float` | Queries the count of currently faded character/equipment actors and close-range 3P owner fade opacity `[0..1]`. |
-| **`SetDrawCameraDebugShapes`** / **`GetDrawCameraDebugShapes`** | `(bool bEnable)` / `() const -> bool` | Toggles real-time 3D debug shapes for pivot smoothing, collision feelers, and character fade bounds in non-Shipping builds. |
+| **`IsCameraCompressedByCollision`** / **`GetCurrentCollisionCompressionRatio`** *(pure)* | `None -> bool / float (const)` | Queries active third-person collision/feeler arm compression and distance ratio `[0..1]`. |
+| **`GetActiveDitheredActorCount`** / **`GetCurrentOwnerDitherOpacity`** *(pure)* | `None -> int32 / float (const)` | Queries the count of currently faded character/equipment actors and close-range 3P owner fade opacity `[0..1]`. |
+| **`SetDrawCameraDebugShapes`** / **`GetDrawCameraDebugShapes`** | `(bool bEnable)` / `None -> bool (const)` | Toggles real-time 3D debug shapes for pivot smoothing, collision feelers, and character fade bounds in non-Shipping builds. |
 
 - **BlueprintAssignable Delegates:** `OnRecoilTriggered`, `OnSuppressionTriggered`, `OnDamageImpactTriggered`, `OnExplosionShockTriggered`, `OnFlashbangTriggered`, `OnLandingImpactTriggered`, `OnGrenadeThrowTriggered`, `OnReloadCameraMotionTriggered`, `OnJumpTriggered`, `OnShoulderSideChanged`.
 - **Animation Notify (`UAdaptiveCameraShooterAnimNotify`):** Supports `Recoil`, `Suppression`, `DamageImpact`, `ExplosionShock`, `Flashbang`, `LandingImpact`, `GrenadeThrow`, `ReloadCameraMotion`, and `JumpTakeoff`.
@@ -125,7 +125,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 | `ThirdPersonCameraPullbackCm` (cm) | `0.0` | `0.0` | `0.0` | `-20.0` | `-16.0` | `+108.0` |
 | `bEnableThirdPersonShoulderConvergence` | `false` | `false` | `false` | `true` | `false` | `false` |
 | `BaseFOV` / `ADSFOV` (deg) | `98.0` / `70.0` | `104.0` / `84.0` | `88.0` / `16.0` | `72.0` / `50.0` | `93.0` / `64.0` | `96.0` / `74.0` |
-| `SprintFOVOffset` (deg) | `4.6` | `0.0` (off) | `2.2` | `2.1` | `4.4` | `4.8` |
+| `SprintFOVOffset` (deg) | `4.6` | `off (3.2)` | `2.2` | `2.1` | `4.4` | `4.8` |
 | `MaxStrafeRollDegrees` (deg) | `2.35` | `0.00` (off) | `2.10` | `1.45` | `2.25` | `2.45` |
 | `LeanHorizontalOffset` (cm) / `LeanInterpSpeed` | `32.0` / `5.4` | `off` | `32.0` / `4.0` | `38.0` / `3.8` | `34.0` / `6.2` | `off` |
 | `3P Shoulder Right` / `3P Up` (cm) | `54.0` / `16.0` | `50.0` / `15.0` | `54.0` / `16.0` | `56.0` / `13.0` | `64.0` / `31.0` | `34.0` / `38.0` |
@@ -133,7 +133,7 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 | `RecoilVerticalKick` (deg) / `3P Hip Scale` | `1.52` / `0.28` | `0.78` / `0.22` | `2.60` / `0.30` | `1.18` / `0.30` | `1.32` / `0.38` | `1.08` / `0.32` |
 | `bEnableDynamicDOF` / `ApertureFStop` (Hip/ADS) | `true` / `7.1 / 2.8` | `false` / `16.0 / 8.0` | `true` / `7.1 / 1.8` | `true` / `5.6 / 2.4` | `true` / `6.3 / 3.4` | `false` / `14.0 / 8.0` |
 | `MaxFocusTraceDistance` (cm) | `15000.0` | `20000.0` | `85000.0` | `15000.0` | `15000.0` | `25000.0` |
-| `ADSNearBlurSizePercent` (%) | `14.5` | `0.0` (off) | `0.0` (off) | `0.0` (off) | `0.0` (off) | `0.0` (off) |
+| `ADSNearBlurSizePercent` (%) | `14.5` | `off (0.0)` | `off (0.0)` | `off (13.5)` | `off (13.5)` | `off (0.0)` |
 | `bEnableSniperScope` / `Parallax` | `false` / `-` | `false` / `-` | `true` / `1.28` | `false` / `-` | `false` / `-` | `false` / `-` |
 | `SuppressionDesaturation` / `EdgeBlur` | `0.74` / `0.82` | `off` | `0.80` / `0.86` | `0.74` / `0.80` | `0.66` / `0.72` | `0.44` / `0.48` |
 | `FlashbangMaxDuration` (s) / `StuckFrame` | `3.8` / `0.86` | `3.1` / `0.54` | `4.5` / `0.88` | `4.0` / `0.80` | `3.7` / `0.80` | `3.4` / `0.76` |
@@ -142,8 +142,8 @@ All 6 starter profiles default to `Profile.MasterIntensity = 0.65` with each cat
 
 ## 4. Automation Tests and Fab Packaging
 
-- **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 32 tests):**
-  Includes 32 built-in C++ automation tests (29 runtime and 3 Editor Studio) under `WITH_DEV_AUTOMATION_TESTS` covering damped spring convergence, preset `.uasset` parity, accessibility scaling, runtime override persistence, PlayerController respawn and lifecycle isolation, first-person and third-person framing and collision, cooperative `USpringArmComponent` smoothing and predictive feelers, close-range character fade and `MF_AdaptiveCameraShooter_Dither`, anisotropic lag, movement anticipation, pitch framing, slope pitch, ceiling anticipation, 1P isolation guards, recoil, reload, jump/landing, sniper scope optics, editor preview volume targeting, HDR output auto-bypass, and pause/cutscene bypass. Run headless via:
+- **C++ Automation Tests (`AdaptiveCamera.Shooter.*` - 36 tests):**
+  Includes 36 built-in C++ automation tests (32 runtime and 4 Editor Studio) under `WITH_DEV_AUTOMATION_TESTS` covering damped spring convergence, preset `.uasset` parity, accessibility scaling, runtime override persistence, PlayerController respawn and lifecycle isolation, first-person and third-person framing and collision, cooperative `USpringArmComponent` smoothing and predictive feelers, close-range character fade and `MF_AdaptiveCameraShooter_Dither`, anisotropic lag, movement anticipation, pitch framing, slope pitch, ceiling anticipation, 1P isolation guards, recoil, reload, jump/landing, sniper scope optics, real WASD/mouse input + SpringArm trace integration, hot profile switch + pause/respawn stress, shader ViewRect/seam parity, Studio panel row-by-row gating and preset parity, editor preview volume targeting, HDR output auto-bypass, and pause/cutscene bypass. Run headless via:
 ```powershell
 & "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
   -unattended -nop4 -nosplash -NullRHI `

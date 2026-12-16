@@ -1,6 +1,6 @@
 # Adaptive Camera: Horror - Survival Horror, Bodycam, and VHS Camera FX (UE 5.8 and 5.9)
 
-**Fab Title:** `Adaptive Camera: Horror - First-Person Camera System for Survival Horror`  
+**Fab Title:** `Adaptive Camera: Horror - Complete First-Person Camera System`  
 **Author:** Fractum Software  
 **Support:** `fractumsoftware@gmail.com`  
 **Target Engine:** Unreal Engine 5.8 and 5.9  
@@ -72,23 +72,23 @@ Call the `BlueprintCallable` / `BlueprintPure` functions on **`UAdaptiveCameraHo
 | :--- | :--- | :--- |
 | **`SetFearLevel`** | `(float NewFear01)` | Normalized fear level (`0.0 = calm`, `1.0 = panic`). Accelerates heart BPM, breathing, handheld drift, focus hunting, stress vignette, and `PanicApertureFStop`. |
 | **`SetSanityLevel`** | `(float NewSanity01)` | Normalized sanity level (`1.0 = lucid`, `0.0 = fractured`). Drives `SanityFOVDistortion`, oscillating Dutch tilt, low-sanity desaturation, and stress vignette. |
-| **`SetAmbientLightFactor`** / **`ClearAmbientLightFactorOverride`** | `(float LightLevel01)` / `()` | Manual override for normalized ambient illumination (`1.0 = well lit`, `0.0 = pitch dark`) or clearing the override to resume automatic world-light estimation for `LowLightHuntingMultiplier` and VHS temporal noise. |
+| **`SetAmbientLightFactor`** / **`ClearAmbientLightFactorOverride`** | `(float LightLevel01)` / `None` | Manual override for normalized ambient illumination (`1.0 = well lit`, `0.0 = pitch dark`) or clearing the override to resume automatic world-light estimation for `LowLightHuntingMultiplier` and VHS temporal noise. |
 | **`TriggerTensionSpike`** | `(float Intensity = 1.0f)` | Transient tension spike accelerating breathing and pulse, tightening stress vignette, and increasing low-light focus hunting. |
 | **`TriggerJumpScare`** | `(const FVector& ThreatOrigin, float Intensity = 1.0f)` | Directional camera whip toward `ThreatOrigin`, FOV tunnel compression, shallow DOF focus pull, post-scare tremor, transient fear spike, and optional VHS burst. |
 | **`StartThreatDollyZoom`** / **`StartThreatDollyZoomAtLocation`** | `(AActor* ThreatActor, float Intensity = 1.0f, float BlendInTime = -1.0f)` / `(const FVector& ThreatLocation, float Intensity = 1.0f, float BlendInTime = -1.0f)` | Engages threat gaze lock-on and optical dolly zoom (`ClaustrophobicCompress` or `AbyssalStretch`; `BlendInTime < 0` uses the profile default) with collision-aware framing and look-away auto-break (`ThreatGazeAutoBreakAngleDegrees`). |
 | **`TriggerDreadDollyZoomPulse`** / **`StopThreatDollyZoom`** | `(AActor* ThreatActor, float Duration = 2.0f, float Intensity = 1.0f)` / `(float BlendOutTime = -1.0f)` | Fires a timed dolly-zoom pulse toward a threat actor or releases an active threat dolly zoom lock (`BlendOutTime < 0` uses the profile default; `IsThreatDollyZoomActive`, `GetThreatDollyZoomAlpha`, `GetThreatDollyZoomTarget`). |
-| **`SetCrouchState`** / **`ClearCrouchStateOverride`** / **`IsCrouchedState`** | `(bool bNewCrouched)` / `()` / `() const -> bool` | Optional crouch override (also auto-detected on `ACharacter`) driving crouch and stand-up camera transitions. |
+| **`SetCrouchState`** / **`ClearCrouchStateOverride`** / **`IsCrouchedState`** | `(bool bNewCrouched)` / `None` / `None -> bool (const)` | Optional crouch override (also auto-detected on `ACharacter`) driving crouch and stand-up camera transitions. |
 | **`TriggerVHSGlitch`** | `(float Intensity = 1.0f, float Duration = 0.45f)` | Temporary burst of horizontal VHS tracking loss, tape tearing, chroma bleed, and temporal noise. |
 | **`SwitchProfile`** | `(UAdaptiveCameraHorrorProfileDataAsset* NewProfile, float BlendTime = -1.0f)` | Blends between two profiles at runtime (`BlendTime < 0` uses `DefaultProfileBlendTime`). |
 | **`SetMovementVelocity`** | `(const FVector& NewVelocity)` | Optional manual velocity override (`cm/s`) for footstep bob when using custom movement without `UCharacterMovementComponent`. |
-| **`ClearMovementVelocityOverride`** | `()` | Clears manual velocity override and resumes passive `SampleOwnerVelocity()` sampling each tick. |
+| **`ClearMovementVelocityOverride`** | `None` | Clears manual velocity override and resumes passive `SampleOwnerVelocity()` sampling each tick. |
 | **`SetMovementGrounded`** | `(bool bGrounded)` | Optional manual grounded-state override for footstep bob on custom locomotion setups. |
-| **`ClearMovementGroundedOverride`** | `()` | Clears manual grounded-state override and resumes automatic grounded detection. |
-| **`GetCameraModifier`** *(pure)* | `() const -> UAdaptiveCameraHorrorCameraModifier*` | Returns the active `UAdaptiveCameraHorrorCameraModifier` managed by the component (or `nullptr`). |
-| **`GetFearLevel`** / **`GetEffectiveFearLevel`** *(pure)* | `() const -> float` | Returns base fear `[0..1]` or effective fear `[0..1]` including transient spikes and dolly boost. |
-| **`GetSanityLevel`** / **`GetEffectiveSanityLevel`** *(pure)* | `() const -> float` | Returns base sanity `[0..1]` or effective sanity `[0..1]` including transient sanity drops. |
-| **`GetAmbientLightFactor`** / **`GetCurrentHeartRateBPM`** *(pure)* | `() const -> float` | Returns current ambient illumination factor `[0..1]` or smoothed heart rate in BPM. |
-| **`IsFocusHuntingActive`** / **`GetCurrentProfile`** *(pure)* | `() const -> bool` / `UAdaptiveCameraHorrorProfileDataAsset*` | Returns whether focus hunting is actively modulating focal distance, or returns the active profile asset. |
+| **`ClearMovementGroundedOverride`** | `None` | Clears manual grounded-state override and resumes automatic grounded detection. |
+| **`GetCameraModifier`** *(pure)* | `None -> UAdaptiveCameraHorrorCameraModifier* (const)` | Returns the active `UAdaptiveCameraHorrorCameraModifier` managed by the component (or `nullptr`). |
+| **`GetFearLevel`** / **`GetEffectiveFearLevel`** *(pure)* | `None -> float (const)` | Returns base fear `[0..1]` or effective fear `[0..1]` including transient spikes and dolly boost. |
+| **`GetSanityLevel`** / **`GetEffectiveSanityLevel`** *(pure)* | `None -> float (const)` | Returns base sanity `[0..1]` or effective sanity `[0..1]` including transient sanity drops. |
+| **`GetAmbientLightFactor`** / **`GetCurrentHeartRateBPM`** *(pure)* | `None -> float (const)` | Returns current ambient illumination factor `[0..1]` or smoothed heart rate in BPM. |
+| **`IsFocusHuntingActive`** / **`GetCurrentProfile`** *(pure)* | `None -> bool` / `UAdaptiveCameraHorrorProfileDataAsset* (const)` | Returns whether focus hunting is actively modulating focal distance, or returns the active profile asset. |
 
 **Runtime Overrides API (`Category = "Adaptive Camera|Runtime"` on `UAdaptiveCameraHorrorComponent` and `UAdaptiveCameraHorrorCameraModifier`):**
 Runtime overrides layer on top of the active profile blend without mutating any `UAdaptiveCameraHorrorProfileDataAsset`. Overrides cached on `UAdaptiveCameraHorrorComponent` persist across `SwitchProfile(...)` transitions and camera modifier re-registration:
@@ -96,24 +96,24 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 | Blueprint / C++ Function | Signature | Behavior |
 | :--- | :--- | :--- |
 | **`SetMasterIntensityOverride`** | `(float NewIntensity01)` | Replaces profile `MasterIntensity` with a clamped `[0..1]` override without mutating the data asset. |
-| **`ClearMasterIntensityOverride`** | `()` | Clears the `MasterIntensity` override and restores the blended profile value. |
+| **`ClearMasterIntensityOverride`** | `None` | Clears the `MasterIntensity` override and restores the blended profile value. |
 | **`SetRuntimeMasterIntensityScale`** | `(float Scale01)` | Applies a multiplicative `[0..1]` runtime scalar (default `1.0`) on top of effective `MasterIntensity`. |
-| **`ClearRuntimeMasterIntensityScale`** | `()` | Resets `RuntimeMasterIntensityScale` back to `1.0`. |
-| **`GetEffectiveMasterIntensity`** *(pure)* | `() const -> float` | Returns effective `MasterIntensity` after override and multiplicative runtime scaling. |
-| **`GetRuntimeMasterIntensityScale`** *(pure)* | `() const -> float` | Returns the current multiplicative runtime `MasterIntensity` scalar `[0..1]`. |
-| **`HasMasterIntensityOverride`** *(pure)* | `() const -> bool` | Returns `true` when a runtime `MasterIntensity` override is active. |
+| **`ClearRuntimeMasterIntensityScale`** | `None` | Resets `RuntimeMasterIntensityScale` back to `1.0`. |
+| **`GetEffectiveMasterIntensity`** *(pure)* | `None -> float (const)` | Returns effective `MasterIntensity` after override and multiplicative runtime scaling. |
+| **`GetRuntimeMasterIntensityScale`** *(pure)* | `None -> float (const)` | Returns the current multiplicative runtime `MasterIntensity` scalar `[0..1]`. |
+| **`HasMasterIntensityOverride`** *(pure)* | `None -> bool (const)` | Returns `true` when a runtime `MasterIntensity` override is active. |
 | **`SetAccessibilityOverrides`** | `(const FAdaptiveCameraHorrorAccessibilitySettings& NewSettings)` | Overrides all accessibility comfort fields (`MotionIntensityScale`, `CameraRollScale`, `ChromaticAberrationScale`, `bReduceFlashIntensity`). |
-| **`ClearAccessibilityOverrides`** | `()` | Clears all runtime accessibility overrides and restores blended profile values. |
+| **`ClearAccessibilityOverrides`** | `None` | Clears all runtime accessibility overrides and restores blended profile values. |
 | **`SetMotionIntensityScale`** | `(float NewScale)` | Overrides `MotionIntensityScale` (`[0..1]`; `0.0` zeroes all involuntary translation, pitch, yaw, stride, turn inertia, and FOV pulse). |
 | **`SetCameraRollScale`** | `(float NewScale)` | Overrides `CameraRollScale` (`[0..1]`; `0.0` zeroes all camera roll, stride roll, turn inertia roll, and Dutch tilt). |
 | **`SetChromaticAberrationScale`** | `(float NewScale)` | Overrides `ChromaticAberrationScale` (`[0..1]`) for the HLSL pass. |
 | **`SetReduceFlashIntensity`** | `(bool bReduce)` | Overrides `bReduceFlashIntensity` to attenuate sudden flash, vignette, and VHS glitch bursts. |
-| **`GetEffectiveAccessibilitySettings`** *(pure)* | `() const -> FAdaptiveCameraHorrorAccessibilitySettings` | Returns effective accessibility comfort settings after runtime overrides are applied. |
-| **`HasAccessibilityOverride`** *(pure)* | `() const -> bool` | Returns `true` when any runtime accessibility override is active. |
+| **`GetEffectiveAccessibilitySettings`** *(pure)* | `None -> FAdaptiveCameraHorrorAccessibilitySettings (const)` | Returns effective accessibility comfort settings after runtime overrides are applied. |
+| **`HasAccessibilityOverride`** *(pure)* | `None -> bool (const)` | Returns `true` when any runtime accessibility override is active. |
 | **`SetBypassForCineCamera`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForCineCamera`, default `true`) when the active ViewTarget is an `ACineCameraActor` (Sequencer cutscenes). |
-| **`GetBypassForCineCamera`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for `ACineCameraActor` ViewTargets is enabled. |
+| **`GetBypassForCineCamera`** *(pure)* | `None -> bool (const)` | Returns `true` when automatic bypass for `ACineCameraActor` ViewTargets is enabled. |
 | **`SetBypassForExternalCameraActors`** | `(bool bBypass)` | Enables or disables automatic bypass (`bBypassForExternalCameraActors`, default `true`) when the active ViewTarget is an external `ACameraActor` (fixed security or cutscene camera). |
-| **`GetBypassForExternalCameraActors`** *(pure)* | `() const -> bool` | Returns `true` when automatic bypass for external `ACameraActor` ViewTargets is enabled. |
+| **`GetBypassForExternalCameraActors`** *(pure)* | `None -> bool (const)` | Returns `true` when automatic bypass for external `ACameraActor` ViewTargets is enabled. |
 
 - **Scene Post-Process Stack, Pause, Incoming FOV, SDR, and Asset Manager Notes:** `UAdaptiveCameraHorrorCameraModifier` evaluates your scene `PostProcessVolume` stack and camera post-process settings before writing overrides: stress vignette adds onto `BaselinePP.VignetteIntensity` without lowering level vignette, `ColorSaturation` scales multiplicatively against `BaselinePP.ColorSaturation` once sanity drops (`LowSanityDesaturation * SanityLoss > 0`), `DOFSettings.bPreserveSceneExposure` (`true` by default) preserves effective `EV100` under `AEM_Manual` physical camera exposure, and `MovementSettings.bUseIncomingBaseFOV` preserves existing camera FOV instead of forcing `BaseFOV`. Breathing motion, jump-scare springs, and VHS shader timers freeze automatically whenever `World->IsPaused()` is true. Set `bEnableBodycamVHSPass = false`, `MasterIntensity = 0.0`, or `r.AdaptiveCameraHorror.Enable 0` to skip the continuous RDG shader pass when analog distortion is not required. The post-tonemap shader targets Unreal Engine desktop SDR output (`r.HDR.EnableHDROutput 0`, SM5 and SM6 renderers, non-VR) and automatically bypasses HDR output views (`FAdaptiveCameraHorrorViewExtension::IsHDROutputActiveForView`). If loading `AdaptiveCameraHorrorProfile` assets dynamically by `FPrimaryAssetId` in a packaged Shipping build, register `AdaptiveCameraHorrorProfile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
 
@@ -169,7 +169,7 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 ## 4. Verification, Building, and Packaging
 
 ### Automation Tests
-Includes **22** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 19 runtime tests and 3 Editor Studio tests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, bodycam stride, turn inertia, crouch transitions, threat dolly zoom, first-person flashlight and viewmodel synchronization, framerate-independent auto-break, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, and preset `.uasset` parity:
+Includes **27** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 23 runtime tests and 4 Editor Studio subtests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, real `UCharacterMovementComponent` locomotion and crouch lifecycle, bodycam stride, turn inertia, crouch transitions, threat dolly zoom mouse resistance and bypass transitions, first-person flashlight and viewmodel synchronization, framerate-independent auto-break, `ViewExtension` `ViewRect` and split-screen isolation, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, expanded row-by-row Studio gating, and full reflected preset `.uasset` parity:
 
 ```powershell
 & "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
