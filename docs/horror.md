@@ -39,6 +39,11 @@ Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting D
 
 > **Perspective Compatibility (First-Person Only):** `Adaptive Camera: Horror` supports **First-Person Only** camera setups (first-person character, bodycam, and found-footage cameras). Third-person spring-arm or orbit cameras are not supported by this plugin.
 
+### Integration Tiers (Automatic vs. Blueprint)
+- **Automatic (Zero Blueprint Wiring):** Passive breathing, heartbeat pulse, bodycam footstep stride, handheld drift, turn inertia, `ACharacter` crouch auto-detection, raycast autofocus DOF, Sequencer/external camera bypass, and pause freeze run automatically once `UAdaptiveCameraHorrorComponent` is attached.
+- **Blueprint / AnimNotify Driven:** Dynamic fear and sanity scaling (`SetFearLevel`, `SetSanityLevel`), ambient illumination overrides (`SetAmbientLightFactor`), tension spikes, directional jump scares (`TriggerJumpScare`), threat gaze lock-on and dolly zoom (`StartThreatDollyZoom`, `TriggerDreadDollyZoomPulse`), VHS glitch bursts (`TriggerVHSGlitch`), custom locomotion velocity feeds, and runtime/accessibility overrides.
+- **Material Setup:** None required.
+
 ### Step 1 - Enable the Plugin and Add `UAdaptiveCameraHorrorComponent`
 1. Copy `AdaptiveCamera_Horror/` into `<PathToProject>/Plugins/` and enable it under **Edit -> Plugins -> Camera -> Adaptive Camera: Horror** or in `<PathToProject>.uproject`:
    ```json
@@ -63,7 +68,12 @@ Blueprint-ready **First-Person Only** camera modifier, low-light focus hunting D
    - Load any of the 6 presets from the **Apply Base Preset** selector (**Found-Footage VHS**, **Bodycam Paranormal**, **Psychological Horror**, **Survival Horror**, **Pursuit Panic**, **Analog Low-Light Camcorder**) and adjust parameters across the **4 feature rack tabs** (**Movement**, **Fear and Sanity**, **Post-Process**, **Accessibility**), where each feature card combines an explicit enable/disable toggle with its dedicated `0% .. 100%` intensity slider and full parameter access.
    - Under **Editor Viewport Preview**, enable **Live Preview** for instant HLSL feedback in the Level Editor viewport, toggle **A/B Split** with the divider slider, adjust **Tension Spike**, **Fear**, **Low-Light Hunt**, and **VHS Glitch**, or use **Scene Camera Sync** (**Apply to Viewport Camera** / **Revert Viewport Changes**) and **Revert Viewport** (`Ctrl+Z` supported for `ACineCameraActor`) using a transient non-saved `APostProcessVolume` (without modifying level `APostProcessVolume` actors); under **Live PIE Tester**, trigger **Tension Spike**, **Jump Scare**, **VHS Glitch**, **Threat Dolly Zoom**, and **Toggle Crouch** while running Play-In-Editor.
 3. Assign your profile to `UAdaptiveCameraHorrorComponent::DefaultProfile` (and set `DefaultProfileBlendTime`, default `0.25 s`).
-4. **First-person viewmodel and Low-Light DOF Note:** Low-light presets lower f-stop (`ApertureFStop` / `PanicApertureFStop` down to `1.4` - `2.6`) to emphasize focus hunting. Keep arm and flashlight viewmodel geometry clear of the `< 30 cm` near-focus zone or adjust `ApertureFStop` / `MinFocusDistance` if near-camera geometry softens excessively. `DOFSettings.bPreserveSceneExposure` (`true` by default) compensates physical-camera exposure (`CameraISO` / `CameraShutterSpeed`) when Dynamic DOF overrides `DepthOfFieldFstop` in `AEM_Manual` scenes.
+4. **Studio Panel vs. Standard Unreal DataAsset Editor:** Technical setup, curve, spring stiffness, and optics parameters hidden from the Studio rack remain editable directly in the standard **Unreal DataAsset Editor** (`UAdaptiveCameraHorrorProfileDataAsset`) and C++:
+   - `MovementSettings`: `CrouchInitiationDelay`, `bUseIncomingBaseFOV`, `PulseWaveCurve`, `StrideReferenceSpeed`, `TurnInertiaSensitivity`.
+   - `FearSettings`: `BaseVignetteIntensity`, `JumpScareSpringStiffness`, `JumpScareSpringDamping`.
+   - `DOFSettings`: `bPreserveSceneExposure`, `AutofocusTraceChannel`, `MaxFocusTraceDistance`, `MinFocusDistance`, `DiaphragmBladeCount`, `SensorWidthMM`.
+   - `PostProcessSettings`: `LensCubicDistortion`.
+5. **First-person viewmodel and Low-Light DOF Note:** Low-light presets lower f-stop (`ApertureFStop` / `PanicApertureFStop` down to `1.4` - `2.6`) to emphasize focus hunting. Keep arm and flashlight viewmodel geometry clear of the `< 30 cm` near-focus zone or adjust `ApertureFStop` / `MinFocusDistance` if near-camera geometry softens excessively. `DOFSettings.bPreserveSceneExposure` (`true` by default) compensates physical-camera exposure (`CameraISO` / `CameraShutterSpeed`) when Dynamic DOF overrides `DepthOfFieldFstop` in `AEM_Manual` scenes.
 
 ### Step 3 - Connect Blueprint Events, Runtime Overrides, Delegates, and Animation Notifies
 Call the `BlueprintCallable` / `BlueprintPure` functions on **`UAdaptiveCameraHorrorComponent`** from your gameplay triggers, darkness volumes, encounters, or stealth systems:
@@ -127,6 +137,12 @@ Runtime overrides layer on top of the active profile blend without mutating any 
 **Animation Notify (`UAdaptiveCameraHorrorAnimNotify`):**
 - Place **Adaptive Camera: Horror FX** on player or creature montages with `NotifyAction` (`JumpScare`, `TensionSpike`, `VHSGlitch`), clamped `Intensity`, `Duration`, `ThreatSocketName`, and `MaxAffectRadius` (`0` = owner-only; `> 0` = world-radius falloff).
 
+### Compatibility and Complete Deactivation
+- **Temporary Cutscene / External Camera Bypass:** `bBypassForCineCamera = true` (`SetBypassForCineCamera`) and `bBypassForExternalCameraActors = true` (`SetBypassForExternalCameraActors`).
+- **Motion-Free / Zero-FX Accessibility:** Call `SetMasterIntensityOverride(0.0f)` or `SetMotionIntensityScale(0.0f)` (zeroes crouch, stride, handheld, and fear motion without a frame pop) and keeps the RDG shader pass idle when FX are off.
+- **Shader-Only Disable:** Set `r.AdaptiveCameraHorror.Enable 0` or set `PostProcessSettings.bEnableBodycamVHSPass = false`.
+- **Complete Runtime Deactivation:** Call `HorrorComponent->UnregisterComponent()` or `DestroyComponent()` (triggers `CleanupCameraModifier()`), call `GetCameraModifier()->DisableModifier(true)`, or switch `ViewTarget` / `Possess` another Pawn. For multi-plugin setups (such as layering Horror VHS optics over Shooter 3P or Action-Adventure 3P), see [Combining Multiple Adaptive Camera Plugins at Runtime](combining-plugins.md).
+
 ---
 
 ## 3. Built-In Preset Parameter Summary (6 data assets)
@@ -169,7 +185,7 @@ All 6 presets default to `Profile.MasterIntensity = 0.65` with each category `Ma
 ## 4. Verification, Building, and Packaging
 
 ### Automation Tests
-Includes **27** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 23 runtime tests and 4 Editor Studio subtests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, real `UCharacterMovementComponent` locomotion and crouch lifecycle, bodycam stride, turn inertia, crouch transitions, threat dolly zoom mouse resistance and bypass transitions, first-person flashlight and viewmodel synchronization, framerate-independent auto-break, `ViewExtension` `ViewRect` and split-screen isolation, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, expanded row-by-row Studio gating, and full reflected preset `.uasset` parity:
+Includes **28** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` (`AdaptiveCamera.Horror.*`: 24 runtime tests and 4 Editor Studio subtests) covering spring convergence, preset blending, accessibility scaling, runtime override persistence, real `UCharacterMovementComponent` locomotion and crouch lifecycle (including zero-intensity crouch gating), bodycam stride, turn inertia, crouch transitions, threat dolly zoom mouse resistance and bypass transitions, first-person flashlight and viewmodel synchronization, framerate-independent auto-break, `ViewExtension` `ViewRect` and split-screen isolation, scene `PostProcessVolume` exposure/vignette/saturation preservation, synchronous `UnPossess()` cleanup, HLSL uniform finite sanitization, `ACameraActor` support, Editor transient preview safety, expanded row-by-row Studio gating, and full reflected preset `.uasset` parity:
 
 ```powershell
 & "<UE_5.8_or_5.9>\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "<PathToProject>.uproject" `
