@@ -68,7 +68,7 @@ Target platforms are **Windows (`Win64`)** and **Linux** Unreal Engine `5.8` and
 No. `Adaptive Camera: Horror` is strictly **First-Person Only** (bodycam, found-footage, and first-person survival horror cameras).
 
 **Can Adaptive Camera: Strategy work with an existing custom strategy or city-building camera controller?**  
-Yes. Set `bDriveAltitudeAndPitch = false` (overlay mode) to preserve your existing pawn altitude, pitch, and FOV while layering pan momentum tilt, altitude-coupled tilt-shift DOF, 3D `SceneDepth` tactical markers, perimeter map alerts, explosion shocks, and combat proximity rumble - or drop in `AAdaptiveCameraStrategyPawn` for zero-boilerplate controls.
+Yes. Set `bDriveAltitudeAndPitch = false` (overlay mode) to preserve your existing pawn altitude, pitch, and FOV while layering pan momentum tilt, altitude-coupled tilt-shift DOF, 3D `SceneDepth` tactical markers and scans, customizable luminous directional map alerts, explosion shocks, and combat proximity rumble - or drop in `AAdaptiveCameraStrategyPawn` for zero-boilerplate controls.
 
 **Do `Content/Presets/*.uasset` profiles cook automatically in packaged builds?**  
 Direct `DefaultProfile` and Blueprint references cook automatically. If you load profiles dynamically by `FPrimaryAssetId` in Shipping builds, add `AdaptiveCamera<Genre>Profile` under **Project Settings -> Asset Manager -> Primary Asset Types to Scan**.
