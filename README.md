@@ -20,6 +20,7 @@ The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 and 5
 
 - **Bundle:** `Adaptive Camera: Volume 1` groups all four plugins above on Epic Games Fab (`Adaptive Camera: Complete Suite` is reserved for future multi-volume bundles).
 - **Multi-Plugin Runtime Guide:** [Combining Multiple Adaptive Camera Plugins at Runtime](docs/combining-plugins.md)
+- **UE 5.9 Workflow Guide:** [Wiring Adaptive Camera with Unreal Engine 5.9 AI Assistant](docs/ue59-ai-assistant.md) *(Unreal Engine 5.9 only)*
 - **Origin and licensing:** All C++ source code, HLSL shaders, UI icons, and 24 `UDataAsset` starter profiles are 100% original Fractum Software assets with zero third-party runtime dependencies.
 - **Release history:** See [CHANGELOG.md](CHANGELOG.md).
 
