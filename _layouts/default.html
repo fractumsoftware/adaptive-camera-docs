@@ -5,6 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
 {% seo %}
+    <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon.svg' | relative_url }}">
     <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
     <script src="https://code.jquery.com/jquery-1.12.4.min.js" integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ=" crossorigin="anonymous"></script>
     <script src="{{ '/assets/js/respond.js' | relative_url }}"></script>
@@ -15,13 +16,31 @@
     <link rel="stylesheet" href="{{ '/assets/css/ie.css' | relative_url }}">
     <![endif]-->
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-    {% include head-custom.html %}
+    <meta name="theme-color" content="#09090B">
+    <meta name="msapplication-navbutton-color" content="#09090B">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   </head>
-  <body>
+  {% assign genre_class = "genre-fractum" %}
+  {% if page.url contains "shooter" %}
+    {% assign genre_class = "genre-shooter" %}
+  {% elsif page.url contains "horror" %}
+    {% assign genre_class = "genre-horror" %}
+  {% elsif page.url contains "action-adventure" %}
+    {% assign genre_class = "genre-action" %}
+  {% elsif page.url contains "strategy" %}
+    {% assign genre_class = "genre-strategy" %}
+  {% endif %}
+  <body class="{{ genre_class }}">
+      <div class="fractum-accent-bar"></div>
       <div id="header">
-        <nav>
-          <ul>
-            <li class="fork"><a href="{{ site.github.repository_url }}">View On GitHub</a></li>
+        <nav class="fractum-nav">
+          <a class="fractum-brand" href="{{ '/' | relative_url }}">
+            <img class="fractum-isotype" src="{{ '/assets/img/fractum-isotype-dark.svg' | relative_url }}" alt="Fractum Software">
+            <span class="fractum-wordmark">FRACTUM SOFTWARE</span>
+          </a>
+          <ul class="fractum-links">
+            <li><a href="https://www.fab.com/sellers/Fractum%20Software">Fab Storefront</a></li>
+            <li><a href="{{ site.github.repository_url }}">GitHub</a></li>
           </ul>
         </nav>
       </div><!-- end header -->

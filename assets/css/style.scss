@@ -1,0 +1,322 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* Fractum Software Brand Tokens (BRAND_GUIDE.md) */
+:root {
+  --bg-base: #09090B;
+  --bg-surface: #121215;
+  --bg-elevated: #1C1C21;
+  --border-hairline: #2C2C34;
+  --text-primary: #FAFAFA;
+  --text-body: #D4D4DC;
+  --text-secondary: #92929E;
+  --accent-neutral: #E4E4EC;
+  --accent-calib: #FF5C28;
+  --accent-active: #FF5C28;
+  --accent-hover: #FF7A4D;
+  --genre-shooter: #F59E0B;
+  --genre-horror: #DC2626;
+  --genre-action: #8B5CF6;
+  --genre-strategy: #06B6D4;
+}
+
+body.genre-shooter {
+  --accent-active: #F59E0B;
+  --accent-hover: #FBBF24;
+}
+
+body.genre-horror {
+  --accent-active: #EF4444;
+  --accent-hover: #F87171;
+}
+
+body.genre-action {
+  --accent-active: #A78BFA;
+  --accent-hover: #C4B5FD;
+}
+
+body.genre-strategy {
+  --accent-active: #22D3EE;
+  --accent-hover: #67E8F9;
+}
+
+/* Base achromatic chassis */
+html,
+body {
+  background: var(--bg-base);
+  color: var(--text-body);
+  font-family: "Carlito", "Calibri", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+}
+
+/* Top 3px brand accent strip */
+.fractum-accent-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 1000;
+  background: linear-gradient(
+    90deg,
+    var(--genre-shooter) 0%,
+    var(--genre-shooter) 25%,
+    var(--genre-horror) 25%,
+    var(--genre-horror) 50%,
+    var(--genre-action) 50%,
+    var(--genre-action) 75%,
+    var(--genre-strategy) 75%,
+    var(--genre-strategy) 100%
+  );
+}
+
+body.genre-shooter .fractum-accent-bar {
+  background: var(--genre-shooter);
+}
+
+body.genre-horror .fractum-accent-bar {
+  background: var(--genre-horror);
+}
+
+body.genre-action .fractum-accent-bar {
+  background: var(--genre-action);
+}
+
+body.genre-strategy .fractum-accent-bar {
+  background: var(--genre-strategy);
+}
+
+/* Top navigation bar */
+#header {
+  top: 3px;
+  background: rgba(18, 18, 21, 0.94);
+  border-bottom: 1px solid var(--border-hairline);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  height: 58px;
+}
+
+#header nav.fractum-nav {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 58px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fractum-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.fractum-brand:hover {
+  color: var(--text-primary);
+}
+
+.fractum-isotype {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.fractum-wordmark {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-primary);
+}
+
+#header nav ul.fractum-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#header nav ul.fractum-links li {
+  float: none;
+  margin: 0;
+  line-height: normal;
+}
+
+#header nav ul.fractum-links li a {
+  display: inline-block;
+  padding: 7px 14px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  box-shadow: none;
+  text-shadow: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+#header nav ul.fractum-links li a:hover {
+  color: var(--accent-active);
+  border-color: var(--accent-active);
+  background: var(--bg-surface);
+}
+
+/* Main content container */
+.wrapper {
+  max-width: 860px;
+  padding: 0 20px;
+}
+
+section {
+  max-width: 860px;
+  margin-top: 76px;
+  padding: 28px 0 64px 0;
+}
+
+section #title {
+  margin: 0 0 36px 0;
+}
+
+section #title h1 {
+  color: var(--text-primary);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-shadow: none;
+}
+
+section #title p {
+  color: var(--text-secondary);
+}
+
+section #title .credits {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Headings and links */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+h2 {
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 6px;
+  margin-top: 32px;
+}
+
+a {
+  color: var(--accent-active);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+strong {
+  color: var(--text-primary);
+}
+
+hr {
+  border: 0;
+  height: 1px;
+  background: var(--border-hairline);
+}
+
+/* Blockquotes */
+blockquote {
+  background: var(--bg-surface);
+  border-left: 3px solid var(--accent-active);
+  padding: 12px 18px;
+  margin: 18px 0;
+  color: var(--text-body);
+  font-style: normal;
+  border-radius: 0 4px 4px 0;
+}
+
+/* Code blocks and inline code */
+code {
+  background: var(--bg-elevated);
+  color: var(--accent-neutral);
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 0.9em;
+}
+
+pre {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  box-shadow: none;
+  padding: 14px 16px;
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--text-body);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 18px 0;
+}
+
+th {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 700;
+}
+
+td {
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 9px 12px;
+  color: var(--text-body);
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Lists */
+ul {
+  list-style-image: none;
+  list-style-type: disc;
+  padding-left: 22px;
+}
+
+ul li::marker {
+  color: var(--accent-active);
+}
+
+/* Mobile adjustments */
+@media print, screen and (max-width: 720px) {
+  .fractum-wordmark {
+    display: none;
+  }
+
+  section {
+    margin-top: 72px;
+  }
+}
