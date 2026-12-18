@@ -2,7 +2,7 @@
 
 **Publisher:** Fractum Software  
 **Engine Version:** Unreal Engine `5.8` and `5.9`  
-**Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR)  
+**Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers; Default RHI: DirectX 12 recommended, non-VR)  
 **Architecture:** Blueprint-ready drop-in components, 24 adaptable `UDataAsset` profiles, standalone C++ Runtime (`PostConfigInit`) and Editor (`PostEngineInit`) modules, physical DOF, and optional post-tonemap RDG HLSL effects
 
 ---
@@ -22,6 +22,7 @@
 - **Multi-Plugin Runtime Guide:** [Combining Multiple Adaptive Camera Plugins at Runtime](docs/combining-plugins.md)
 - **UE 5.9 Workflow Guide:** [Wiring Adaptive Camera with Unreal Engine 5.9 AI Assistant](docs/ue59-ai-assistant.md) *(Unreal Engine 5.9 only)*
 - **Origin and licensing:** All C++ source code, HLSL shaders, UI icons, and 24 `UDataAsset` starter profiles are 100% original Fractum Software assets with zero third-party runtime dependencies.
+- **Demo assets disclaimer:** Promotional levels, characters, weapons, props, buildings, units, and showcase animations visible in documentation screenshots and preview videos are demonstration context only and are not included in the plugin packages.
 - **Release history:** See [CHANGELOG.md](CHANGELOG.md).
 
 ---
