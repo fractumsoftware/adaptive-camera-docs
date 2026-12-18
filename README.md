@@ -83,7 +83,7 @@ Direct `DefaultProfile` and Blueprint references cook automatically. If you load
 
 ## Support and Community
 
-- **Discord Support and Community:** `https://discord.gg/3ZYSpCJwb`
+- **Discord Support and Community:** `https://discord.gg/94QrNEA7Gb`
 - **Email Support (Personal and Professional Licenses):** `fractumsoftware@gmail.com`
 - **X (Updates and Release Notes):** `https://x.com/FractumSoftware`
 - **Fab Storefront:** `https://www.fab.com/sellers/Fractum%20Software`

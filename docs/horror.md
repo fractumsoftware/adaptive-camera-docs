@@ -210,7 +210,7 @@ Includes **28** built-in C++ automation tests under `WITH_DEV_AUTOMATION_TESTS` 
 ## 5. License and Support
 
 - **Documentation:** [https://fractumsoftware.github.io/adaptive-camera-docs/](https://fractumsoftware.github.io/adaptive-camera-docs/)
-- **Discord Support:** [https://discord.gg/3ZYSpCJwb](https://discord.gg/3ZYSpCJwb)
+- **Discord Support:** [https://discord.gg/94QrNEA7Gb](https://discord.gg/94QrNEA7Gb)
 - **Email Support:** `fractumsoftware@gmail.com`
 - **Fab Storefront:** [https://www.fab.com/sellers/Fractum%20Software](https://www.fab.com/sellers/Fractum%20Software)
 - **Target Platforms:** Windows (`Win64`) and Linux Unreal Engine builds (Editor and packaged desktop builds, SM5 and SM6 renderers, non-VR, SDR output, First-Person Only).
