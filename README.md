@@ -1,4 +1,4 @@
-# Adaptive Camera - Official Documentation (Unreal Engine 5.8 and 5.9)
+# Adaptive Camera: Volume 1 - Official Documentation (Unreal Engine 5.8 and 5.9)
 
 **Publisher:** Fractum Software  
 **Engine Version:** Unreal Engine `5.8` and `5.9`  
@@ -9,7 +9,7 @@
 
 ## Product line overview
 
-The **Adaptive Camera** line consists of four standalone Unreal Engine 5.8 and 5.9 plugins. Every plugin compiles and runs independently with zero shared-core plugins, zero cross-plugin dependencies, isolated UHT symbols, dedicated shader mounts (`/Plugin/AdaptiveCamera_*`), non-colliding Console Variables, and its own dockable Editor Studio panel. You can enable a single plugin or install all four side-by-side in the same project.
+**Adaptive Camera: Volume 1** consists of four standalone Unreal Engine 5.8 and 5.9 plugins. Every plugin compiles and runs independently with zero shared-core plugins, zero cross-plugin dependencies, isolated UHT symbols, dedicated shader mounts (`/Plugin/AdaptiveCamera_*`), non-colliding Console Variables, and its own dockable Editor Studio panel. You can enable a single plugin or install all four side-by-side in the same project.
 
 | Plugin | Perspective Scope | Starter profiles (`6` each - `24` total) | Documentation |
 | :--- | :--- | :--- | :--- |
